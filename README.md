@@ -4,22 +4,28 @@
 
 This project began from Evan Wallace's [Continuous Calendar](https://madebyevan.com/calendar/): scroll through weeks, click a day, and write a note. It grew into a household calendar while keeping that direct interaction at its center.
 
+## Download and use now
+
+[Download the one-file calendar](https://github.com/Ananas0dev/continuous-calendar/releases/latest/download/continuous-calendar-local.html), save it, and open it in a browser. It needs no server, account, or installation. Notes and settings stay in that browser on that device; use the built-in JSON backup to move them.
+
+The source file is [client/continuous-calendar-local.html](client/continuous-calendar-local.html). A fresh copy opens in English, and the interface can be switched to Arabic from Settings.
+
 ![Animated preview of the local weekly calendar, day planner, and on-device Needs list](screenshots/calendar-tour.gif)
 
 <details>
-<summary>More screenshots: calendar views, Needs, mobile layout, and settings</summary>
+<summary>More screenshots: English calendar views, local tools, Needs, and mobile layout</summary>
 
 **Arabic weekly view with sample notes**
 
 ![Arabic weekly calendar with synthetic notes](screenshots/calendar-arabic-week.png)
 
-**Yearly view with marked note days in the light theme**
+**Full year view in English and the Classic light theme**
 
-![Yearly calendar in the classic light theme](screenshots/calendar-year-light.png)
+![Full yearly calendar in the Classic light theme](screenshots/calendar-year-light.png)
 
-**Yearly overview with the day-note panel open**
+**English day details with a sample note and weekend controls**
 
-![Yearly calendar with a panel showing synthetic notes](screenshots/calendar-year-notes.png)
+![Year view with the English day-details panel open](screenshots/calendar-year-notes.png)
 
 **Daily planner with all-day and timed sample notes**
 
@@ -36,6 +42,18 @@ This project began from Evan Wallace's [Continuous Calendar](https://madebyevan.
 **Language, theme, weekend, and calendar settings**
 
 ![Calendar settings panel](screenshots/calendar-settings.png)
+
+**Help and local backup instructions**
+
+![English help dialog describing local saves and backups](screenshots/calendar-help-english.png)
+
+**Recurring event editor**
+
+![Recurring event form in English](screenshots/calendar-recurring-english.png)
+
+**Import events window**
+
+![Import events dialog in English](screenshots/calendar-import-english.png)
 
 These captures use synthetic notes in an isolated local instance. See the [screenshot gallery](screenshots/README.md) for capture details.
 
@@ -59,7 +77,7 @@ Suggestions, corrections, alternative solutions, and any helpful notes are welco
 
 ## One-file local calendar
 
-Open [client/continuous-calendar-local.html](client/continuous-calendar-local.html) in a browser to use the calendar without installing Node.js, starting a server, or creating an account. A fresh copy opens in English; the language setting can be changed from the calendar menu.
+Open the [one-file download](https://github.com/Ananas0dev/continuous-calendar/releases/latest/download/continuous-calendar-local.html) to use the calendar without installing Node.js, starting a server, or creating an account. A fresh copy opens in English; the language setting can be changed from Settings.
 
 Notes, recurring events, Needs, and preferences are saved in that browser on that device. The HTML file does not contain those entries. Use **Export backup** and **Import backup** in the menu to move them, or import the same JSON backup into the hosted calendar while signed in. The hosted app adds the imported notes, recurring events, and Needs to that account; special-day indicator changes remain subject to the server's admin permission.
 

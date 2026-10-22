@@ -13,7 +13,7 @@ html = html.replace(/\s*<!-- SheetJS \(xlsx\) for Excel\/ODS parsing -->[\s\S]*?
 
 const localStyles = `
 <style id="local-calendar-mode-styles">
-  #user-profile-pill, #side-admin-btn,
+  #user-profile-pill, #side-admin-btn, #help-admin-section,
   #auth-onboarding-modal, #admin-panel-modal, #admin-edit-user-modal,
   #auth-pending-modal, #auth-user-edit-modal,
   #side-dock button[onclick="logoutCurrentUser()"] { display: none !important; }

@@ -1,10 +1,10 @@
 # Demonstration screenshots
 
-All calendar notes and Needs shown here are synthetic. The current English captures use the one-file local edition in an isolated browser profile; no production database, account, entry, or hostname was used. External requests were blocked during preview.
+Calendar notes and Needs items shown here are synthetic. The current English screenshots use the one-file local edition in an isolated browser profile; no production database, account, entries, or hostname were used. External requests were blocked during capture.
 
 ## Current gallery — 2026-10-22
 
-The English week, day, and on-device Needs captures use a 1600 × 1400 viewport. The mobile Needs view uses a 430 px viewport. The animated preview cycles through the English weekly calendar, day planner, and on-device Needs page.
+The weekly calendar, day planner, desktop Needs, Help, recurring-event, and import captures use a 1600 × 1400 viewport. The phone Needs capture uses 430 × 1500. The Classic light yearly view shows all 12 months in a 1920 × 2823 full-page capture. Settings is captured as a 720 × 1110 panel. The animated preview cycles through the English weekly calendar, day planner, and on-device Needs page.
 
 ![Animated preview of the local weekly calendar, day planner, and on-device Needs list](calendar-tour.gif)
 
@@ -20,36 +20,56 @@ A timed synthetic project review appears in the 09:00 row.
 
 ![Day planner with a synthetic timed note](calendar-day.png)
 
+### Full yearly view
+
+All 12 months in the Classic light theme, with English weekday and month labels.
+
+![Full English yearly calendar in the Classic light theme](calendar-year-light.png)
+
+### Day details
+
+An English day-details panel with a synthetic note and the local weekend controls.
+
+![Year view with the English day-details panel open](calendar-year-notes.png)
+
+### Settings
+
+The English settings panel. Its Arabic-name field is empty in this synthetic capture.
+
+![Calendar settings panel in English](calendar-settings.png)
+
+### Help and local backups
+
+English help text explains that this edition saves to the current browser and how to move a JSON backup.
+
+![English help dialog describing local saves and backups](calendar-help-english.png)
+
+### Recurring events
+
+The event editor and its recurrence settings in English.
+
+![Recurring event editor in English](calendar-recurring-english.png)
+
+### Import window
+
+File, pasted-text, and image import controls in English.
+
+![Import events dialog in English](calendar-import-english.png)
+
 ### On-device Needs — desktop
 
 Categories, outstanding items, deadlines, and local save status in the one-file edition.
 
 ![Desktop on-device Needs page](calendar-needs.png)
 
-### Shared Needs — mobile
+### Needs — mobile
 
-The same synthetic list at phone width. The page fits the 430 px viewport without horizontal overflow.
+The same synthetic list at phone width; the page fits the 430 px viewport without horizontal overflow.
 
-![Mobile shared Needs page](calendar-needs-mobile.png)
+![Mobile on-device Needs page](calendar-needs-mobile.png)
 
-### Arabic weekly calendar
+### Arabic weekly example
 
-The week view with synthetic Arabic notes and Hijri/Gregorian dates.
+This image intentionally shows the Arabic interface and synthetic Arabic notes.
 
 ![Arabic weekly calendar with synthetic notes](calendar-arabic-week.png)
-
-## Earlier views — 2026-10-02 and 2026-10-03
-
-These archived captures show the yearly overview, a selected-day panel, and settings. They also use isolated databases and synthetic notes. External browser requests were blocked during capture, so external integrations are not validated by these images.
-
-### Yearly overview in the Classic light theme
-
-![Yearly calendar in the Classic light theme](calendar-year-light.png)
-
-### Yearly overview with the day-note panel open
-
-![Yearly calendar with synthetic notes in the day panel](calendar-year-notes.png)
-
-### Settings
-
-![Calendar settings](calendar-settings.png)
