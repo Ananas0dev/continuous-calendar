@@ -22,6 +22,7 @@ let renderer, scene, camera, controls, root, earthTexture;
 let active = false, inViewport = true, lost = false, step = 'earth', frame = 0, last = 0;
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let bodies = [], labels = [], picks = [], spin = [], focus = null, orbitTime = 0;
+let focusText = null;
 let stats = { frames: 0, builds: 0 };
 let randomSeed = 426;
 function rand() { randomSeed = (1664525 * randomSeed + 1013904223) >>> 0; return randomSeed / 4294967296; }
@@ -69,10 +70,10 @@ function label(obj,a,e,clickable=false) {
   const el=document.createElement(clickable?'button':'span');
   el.className='space-object-label'; el.textContent=text(a,e);
   if(clickable){el.type='button';el.onclick=()=>select(obj,a,e);}
-  $('space-labels').appendChild(el); labels.push({obj,el});
+  $('space-labels').appendChild(el); labels.push({obj,el,a,e});
 }
 function select(obj,a,e) {
-  focus=obj; controls.target.copy(obj.getWorldPosition(new THREE.Vector3()));
+  focus=obj;focusText={a,e}; controls.target.copy(obj.getWorldPosition(new THREE.Vector3()));
   $('space-selection').textContent=text('تتبع: ','Following: ')+text(a,e);
   requestDraw();
 }
@@ -197,7 +198,7 @@ function draw(now) {
   if(playing)requestDraw();
 }
 function resetCamera() {
-  focus=null;controls.target.set(0,0,0);
+  focus=null;focusText=null;controls.target.set(0,0,0);
   const positions={earth:[0,4.2,12],solar:[0,40,52],galaxy:[0,32,50],universe:[0,43,83]};
   camera.position.set(...positions[step]).multiplyScalar(Math.max(1,1.35/camera.aspect));controls.update();
   $('space-selection').textContent=text('اسحب للدوران · قرّب بعجلة الفأرة أو بإصبعين','Drag to orbit · Scroll or pinch to zoom');requestDraw();
@@ -205,6 +206,18 @@ function resetCamera() {
 function updateButtons(){
   $('space-play').textContent=playing?text('Ⅱ إيقاف الحركة','Ⅱ Pause motion'):text('▶ تشغيل الحركة','▶ Play motion');
   $('space-play').setAttribute('aria-pressed',String(playing));
+}
+function updateLanguage(){
+  if(!active)return;
+  const s=specs[step];
+  $('cosmic-center-label').textContent=text(s[0],s[1]);
+  $('space-subtitle').textContent=text(s[2],s[3]);
+  $('cosmic-context').textContent=text(s[4],s[5]);
+  $('space-reset').textContent=text('↺ إعادة العرض','↺ Reset view');
+  if(renderer)renderer.domElement.setAttribute('aria-label',text('مشهد فضائي ثلاثي الأبعاد؛ استخدم أزرار التكبير وإعادة العرض أو اسحب للتدوير','3D space scene; use zoom and reset buttons or drag to orbit'));
+  labels.forEach(({el,a,e})=>{el.textContent=text(a,e);});
+  $('space-selection').textContent=focusText?text('تتبع: ','Following: ')+text(focusText.a,focusText.e):text('اسحب للدوران · قرّب بعجلة الفأرة أو بإصبعين','Drag to orbit · Scroll or pinch to zoom');
+  updateButtons();
 }
 function init() {
   const stage=$('space-stage');
@@ -260,4 +273,4 @@ function show(next) {
   document.querySelectorAll('#cosmic-scale-selector [data-step]').forEach(btn=>{btn.classList.toggle('active',btn.dataset.step===step);btn.setAttribute('aria-pressed',String(btn.dataset.step===step));});
   updateButtons();resetCamera();resize();requestDraw();
 }
-window.CalendarSpace={show,hide(){active=false;stop();},getStats(){return {...stats,active,playing,scheduled:!!frame,geometries:renderer?.info.memory.geometries,textures:renderer?.info.memory.textures,drawCalls:renderer?.info.render.calls,step};}};
+window.CalendarSpace={show,updateLanguage,hide(){active=false;stop();},getStats(){return {...stats,active,playing,scheduled:!!frame,geometries:renderer?.info.memory.geometries,textures:renderer?.info.memory.textures,drawCalls:renderer?.info.render.calls,step};}};
