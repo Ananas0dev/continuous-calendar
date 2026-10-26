@@ -3169,6 +3169,10 @@
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
             transition: all 0.25s ease;
         }
+        #calendar-view-toolbar { justify-content: center; }
+        #calendar-view-toolbar .view-controls-left { justify-content: center; width: 100%; }
+        #calendar-view-toolbar .view-controls-right { display: none; }
+        #view-mode-selector { flex-wrap: wrap; justify-content: center; }
 
         .view-controls-left, .view-controls-right {
             display: flex;
@@ -3541,6 +3545,10 @@
             box-sizing: border-box;
             animation: viewFadeIn 0.25s ease;
         }
+        #calendar-year-view, #calendar-decade-view { max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain; }
+        #calendar-year-view .year-view-header, #calendar-decade-view .decade-header { position: sticky; top: 0; z-index: 5; }
+        #calendar-year-view .year-grid, #calendar-decade-view .decade-grid { display: flex; flex-direction: column; gap: 12px; }
+        #calendar-year-view .year-month-card, #calendar-decade-view .decade-year-card { scroll-margin-top: 90px; }
 
         .year-view-header {
             display: flex;
@@ -4369,6 +4377,8 @@
         body.needs-view-open #pin-info-banner { display: none !important; }
         body.needs-view-open #calendar-view-toolbar { position: relative; top: 0; }
         .needs-deadline { white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+        body.needs-popup-open::before { content: ''; position: fixed; inset: 0; z-index: 19990; background: rgba(0,0,0,.58); }
+        body.needs-popup-open #calendar-needs-view { display: block; position: fixed; z-index: 20000; inset: 5vh 5vw; width: auto; max-width: 900px; margin: auto; padding: 18px; overflow: auto; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-panel-bg); box-shadow: 0 18px 60px #0008; }
         @media (max-width: 600px) { #calendar-needs-view { padding: 8px; } .needs-item { flex-wrap: wrap; } .needs-item-actions { width: 100%; margin-inline-start: 54px; } }
 </style>
 <!-- needs styles end -->
@@ -4392,7 +4402,7 @@
     <!-- Precision Days Slider Fixed Above Day Columns -->
     <div id="weekday-slider-bar">
         <div id="weekday-slider-inner">
-            <div class="slider-spacer">
+            <div class="slider-spacer" data-i18n="monthColHeader">
                 <span id="slider-spacer-title">الشهر / Month</span>
                 <div class="slider-controls-wrap" style="display:inline-flex; align-items:center; gap:4px; margin-inline-start:8px;">
                     <button type="button" class="slider-shift-btn" onclick="shiftWeekStart(-1)" title="تقديم بداية الأسبوع يوماً">‹</button>
@@ -4412,25 +4422,24 @@
     <!-- Unified Calendar View & Zoom Toolbar -->
     <div id="calendar-view-toolbar">
         <div class="view-controls-left">
-            <button type="button" class="button" id="needs-shortcut" onclick="switchCalendarView('needs')">🛒 Needs <span id="needs-count">0</span></button>
-            <button type="button" class="button" id="account-shortcut" onclick="if(CalendarAPI.getToken()) openUserProfileModal(); else openAuthModal();">تسجيل الدخول / Sign in</button>
             <div class="view-segmented-control" id="view-mode-selector">
                 <button type="button" class="view-btn" data-view="day" onclick="switchCalendarView('day')" title="عرض الساعات وملاحظات اليوم">
-                    <span>📅</span> <span id="calendar-view-day-label">يومي</span>
+                    <span>📅</span> <span data-i18n="viewDay">يومي</span>
                 </button>
                 <button type="button" class="view-btn active" data-view="week" onclick="switchCalendarView('week')" title="التقويم الأسبوعي المستمر">
-                    <span>🗓️</span> <span id="calendar-view-week-label">أسبوعي</span>
+                    <span>🗓️</span> <span data-i18n="viewWeek">أسبوعي</span>
                 </button>
                 <button type="button" class="view-btn" data-view="year" onclick="switchCalendarView('year')" title="عرض كل شهور السنة في شبكة">
-                    <span>📆</span> <span id="calendar-view-year-label">سنوي</span>
+                    <span>📆</span> <span data-i18n="viewYear">سنوي</span>
                 </button>
                 <button type="button" class="view-btn" data-view="decade" onclick="switchCalendarView('decade')" title="عرض مصفوفة السنوات">
-                    <span>⏳</span> <span id="calendar-view-decade-label">سنوات</span>
+                    <span>⏳</span> <span data-i18n="viewYears">سنوات</span>
                 </button>
                 <button type="button" class="view-btn cosmic-btn" data-view="cosmic" onclick="switchCalendarView('cosmic')" title="رحلة كونية - أقصى تصغير ممكن!">
-                    <span>🌌</span> <span id="calendar-view-cosmic-label">الكون</span>
+                    <span>🌌</span> <span data-i18n="viewCosmic">الكون</span>
                 </button>
             </div>
+            <button type="button" class="button toolbar-today" onclick="goToTodayFromToolbar()" data-i18n="scrollToday">📍 Go to Today</button>
         </div>
 
         <div class="view-controls-right">
@@ -4441,7 +4450,7 @@
             </div>
 
             <button type="button" class="button" onclick="openUniversalImportModal()" style="font-size:calc(11px * var(--font-scale, 1)); padding:4px 10px; display:inline-flex; align-items:center; gap:4px; font-weight:700;" title="استيراد المناسبات والأيام الخاصة من ملف (CSV, Excel, PDF, صور)">
-                <span>📥</span> <span id="calendar-import-label">استيراد مناسبات</span>
+                <span>📥</span> <span>استيراد مناسبات</span>
             </button>
 
             <button type="button" class="button" onclick="openWeekStartModal()" style="font-size:calc(11px * var(--font-scale, 1)); padding:4px 8px; display:inline-flex; align-items:center; gap:3px;" title="تحديد بداية الأسبوع">
@@ -4460,32 +4469,33 @@
     <div id="calendar-decade-view" style="display:none; padding:24px 16px; min-height:calc(100vh - 120px);"></div>
 
     <section id="calendar-cosmic-view" style="display:none;" aria-label="مستكشف الفضاء ثلاثي الأبعاد">
-        <div class="space-heading"><div><span class="space-eyebrow">SPACE EXPLORER</span><h2 id="cosmic-center-label">الأرض والقمر</h2><p id="space-subtitle"></p></div>
-        <button type="button" class="button" id="cosmic-return-label" onclick="switchCalendarView('week')">العودة للتقويم</button></div>
+        <div class="space-heading"><div><span class="space-eyebrow">SPACE EXPLORER / مستكشف الفضاء</span><h2 id="cosmic-center-label">الأرض والقمر</h2><p id="space-subtitle"></p></div>
+        <button type="button" class="button" onclick="switchCalendarView('week')">العودة للتقويم / Calendar</button></div>
         <nav id="cosmic-scale-selector" aria-label="المقياس / Scale">
-            <button type="button" class="button" data-step="earth" onclick="setCosmicStep('earth')"><small>01</small> <span id="cosmic-earth-label">الأرض</span></button>
-            <button type="button" class="button" data-step="solar" onclick="setCosmicStep('solar')"><small>02</small> <span id="cosmic-solar-label">النظام الشمسي</span></button>
-            <button type="button" class="button" data-step="galaxy" onclick="setCosmicStep('galaxy')"><small>03</small> <span id="cosmic-galaxy-label">المجرة</span></button>
-            <button type="button" class="button" data-step="universe" onclick="setCosmicStep('universe')"><small>04</small> <span id="cosmic-universe-label">النسيج الكوني</span></button>
+            <button type="button" class="button" data-step="earth" onclick="setCosmicStep('earth')"><small>01</small> الأرض / Earth</button>
+            <button type="button" class="button" data-step="solar" onclick="setCosmicStep('solar')"><small>02</small> النظام الشمسي / Solar</button>
+            <button type="button" class="button" data-step="galaxy" onclick="setCosmicStep('galaxy')"><small>03</small> المجرة / Galaxy</button>
+            <button type="button" class="button" data-step="universe" onclick="setCosmicStep('universe')"><small>04</small> النسيج الكوني / Cosmic web</button>
         </nav>
         <p id="cosmic-status" role="status" aria-live="polite"></p>
-        <div id="space-stage"><div id="space-labels"></div><span class="space-stage-tag" id="space-stage-tag">3D · نموذج توضيحي</span></div>
+        <div id="space-stage"><div id="space-labels"></div><span class="space-stage-tag">3D · نموذج توضيحي / Illustrative model</span></div>
         <div class="space-actions">
             <p id="space-selection" aria-live="polite"></p>
             <div class="space-action-buttons">
-                <button type="button" class="button" id="space-play"><span id="space-play-label">Ⅱ إيقاف الحركة</span></button>
-                <button type="button" class="button" id="space-reset"><span id="space-reset-label">↺ إعادة العرض</span></button>
+                <button type="button" class="button" id="space-play">Ⅱ إيقاف الحركة</button>
+                <button type="button" class="button" id="space-reset">↺ إعادة العرض</button>
                 <button type="button" class="button" id="space-zoom-in" aria-label="تكبير / Zoom in">+</button>
                 <button type="button" class="button" id="space-zoom-out" aria-label="تصغير / Zoom out">−</button>
             </div>
         </div>
         <p id="cosmic-context"></p>
-        <button type="button" class="button" id="cosmic-retry" hidden onclick="setCosmicStep(currentCosmicStep)"><span id="cosmic-retry-label">إعادة المحاولة</span></button>
+        <button type="button" class="button" id="cosmic-retry" hidden onclick="setCosmicStep(currentCosmicStep)">إعادة المحاولة / Retry</button>
     </section>
 
 <!-- needs markup start -->
     <section id="calendar-needs-view" hidden aria-labelledby="needs-title">
         <div class="needs-heading"><div><h2 id="needs-title">🛒 Needs</h2><p id="needs-description"></p></div>
+            <button type="button" class="icon-btn" onclick="closeNeedsPopup()" data-i18n-title="closeBtn" aria-label="Close">×</button>
             <div class="needs-heading-actions"><button type="button" class="button btn-primary-action" id="needs-go-today" onclick="goToTodayFromNeeds()"></button>
             <button type="button" class="button" id="needs-refresh" onclick="Needs.refresh()"></button></div></div>
         <div class="needs-filters"><label><span id="needs-search-label"></span> <input type="search" id="needs-search"></label>
@@ -4540,6 +4550,7 @@
                     <button class="button" onclick="closeSidebar(); switchCalendarView('year')" style="font-size:calc(13px * var(--font-scale, 1)); padding:4px;" data-i18n="viewYear">📆 Year</button>
                     <button class="button" onclick="closeSidebar(); switchCalendarView('cosmic')" style="font-size:calc(13px * var(--font-scale, 1)); padding:4px; background:linear-gradient(135deg,#6366f1,#ec4899); color:#fff;" data-i18n="viewCosmic">🌌 Cosmic</button>
                 </div>
+                <button type="button" class="button" id="needs-shortcut" onclick="closeSidebar(); openNeedsPopup()"><span data-i18n="needsTitle">🛒 Needs</span> <span id="needs-count">0</span></button>
                 <button class="button" id="side-jump-btn" onclick="openJumpNavigatorModal()"
                     data-i18n="btnJumpNavigator">🎯 التنقل والقفز السريع</button>
             </div>
@@ -4554,9 +4565,6 @@
                 <button class="button" onclick="forceRefreshCalendar()" data-i18n="refresh">🔄 تحديث</button>
                 <button class="button" id="side-print-btn" onclick="openPrintModal()" data-i18n="print">📤 تصدير
                     وطباعة</button>
-                <button class="button" id="calendar-backup-export" onclick="exportCalendarBackup()">💾 <span id="calendar-backup-export-label">تصدير نسخة احتياطية</span></button>
-                <button class="button" id="calendar-backup-import" onclick="document.getElementById('calendar-backup-file').click()">📂 <span id="calendar-backup-import-label">استيراد نسخة احتياطية</span></button>
-                <input id="calendar-backup-file" type="file" accept="application/json,.json" hidden onchange="importCalendarBackup(event)">
             </div>
 
             <!-- 3. Tools, Filter & Settings -->
@@ -4590,14 +4598,14 @@
 
         <div class="keybox-section-title" style="display:flex; justify-content:space-between; align-items:center;">
             <span data-i18n="recurringEventsTitle">🔁 الأحداث والملاحظات المتكررة</span>
-            <button class="icon-btn small" onclick="openRecurringEventModal()" data-i18n-title="addRecurringEvent" title="إضافة حدث متكرر">+</button>
+            <button class="icon-btn small" onclick="openRecurringEventModal()" title="إضافة حدث متكرر">+</button>
         </div>
         <div class="keybox-body" id="keybox-recurring-events"></div>
 
         <div class="keybox-section-title" style="display:flex; justify-content:space-between; align-items:center;">
             <span data-i18n="specialDaysTitle">المناسبات والأيام الخاصة</span>
             <button type="button" class="button" onclick="openUniversalImportModal()" style="font-size:calc(10px * var(--font-scale, 1)); padding:2px 7px; display:inline-flex; align-items:center; gap:3px;">
-                    <span>📥</span> <span id="keybox-import-label">استيراد ملف</span>
+                <span>📥</span> <span>استيراد ملف</span>
             </button>
         </div>
         <div class="keybox-body" id="keybox-items"></div>
@@ -4617,7 +4625,7 @@
 
             <!-- Optional Icon / Emoji Selector -->
             <div class="field" style="margin-bottom: 10px;">
-                    <label style="display:block; margin-bottom:4px; font-size:calc(11px * var(--font-scale, 1)); font-weight:bold;" data-i18n="iconOptional">الأيقونة والرمز (اختياري)</label>
+                <label style="display:block; margin-bottom:4px; font-size:calc(11px * var(--font-scale, 1)); font-weight:bold;">الأيقونة والرمز (اختياري)</label>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <button type="button" id="recur-icon-btn" class="day-chip active" style="font-size:calc(18px * var(--font-scale, 1)); width: 36px; height: 36px; background: var(--color-surface); border: 1px solid var(--color-border);" onclick="openEmojiSearchModal('recur')">✨</button>
                     <input type="hidden" id="recur-icon-input" value="">
@@ -4631,7 +4639,7 @@
                         <button type="button" class="day-chip" onclick="setRecurIcon('🕌')">🕌</button>
                         <button type="button" class="day-chip" onclick="setRecurIcon('✈️')">✈️</button>
                         <button type="button" class="day-chip" onclick="setRecurIcon('📌')">📌</button>
-                        <button type="button" class="day-chip" onclick="setRecurIcon('')" data-i18n-title="noIcon" title="بدون أيقونة" style="font-size:calc(11px * var(--font-scale, 1));">❌</button>
+                        <button type="button" class="day-chip" onclick="setRecurIcon('')" title="بدون أيقونة" style="font-size:calc(11px * var(--font-scale, 1));">❌</button>
                     </div>
                 </div>
             </div>
@@ -4640,7 +4648,7 @@
                 <label style="display:block; margin-bottom:4px; font-weight:bold;" data-i18n="addNotePlaceholder">نص الحدث / الملاحظة (اختياري)</label>
                 <textarea id="recur-text-input"
                     style="width:100%; min-height:55px; box-sizing:border-box; padding:8px; border-radius:8px; border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text); font-family:inherit; resize:vertical;"
-                    data-i18n-placeholder="recurTextPlaceholder" placeholder="مثال: إجازة، تمرين، أو اتركه فارغاً إذا أردت أيقونة وتلوين فقط..."></textarea>
+                    placeholder="مثال: إجازة، تمرين، أو اتركه فارغاً إذا أردت أيقونة وتلوين فقط..."></textarea>
             </div>
             <div class="field" style="margin-bottom: 10px;">
                 <label style="display:block; margin-bottom:4px; font-weight:bold;" data-i18n="fieldRecurFreq">دورية
@@ -4681,8 +4689,8 @@
                             style="width:100%; box-sizing:border-box;">
                     </div>
                     <div style="flex:1;">
-                        <label style="display:block; margin-bottom:4px; font-size:calc(11px * var(--font-scale, 1));" data-i18n="fieldEndDayOptional">إلى يوم (اختياري)</label>
-                        <input type="number" id="recur-modal-end-day-input" min="1" max="31" data-i18n-placeholder="sameDay" placeholder="نفس اليوم"
+                        <label style="display:block; margin-bottom:4px; font-size:calc(11px * var(--font-scale, 1));">إلى يوم (اختياري)</label>
+                        <input type="number" id="recur-modal-end-day-input" min="1" max="31" placeholder="نفس اليوم"
                             style="width:100%; box-sizing:border-box;">
                     </div>
                 </div>
@@ -4692,11 +4700,11 @@
             <div style="margin-bottom: 10px; background: rgba(148, 163, 184, 0.06); border: 1px solid var(--color-border); border-radius: 10px; padding: 8px 10px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
                     <span style="font-size:calc(11px * var(--font-scale, 1)); font-weight: bold; display: flex; align-items: center; gap: 4px;">
-                        <span>📅</span> <span data-i18n="recurPeriodOptional">فترة سريان التكرار (اختياري):</span>
+                        <span>📅</span> <span>فترة سريان التكرار (اختياري):</span>
                     </span>
                     <div style="display:flex; align-items:center; gap:6px;">
                         <span id="recur-range-days-count" style="font-size:calc(10.5px * var(--font-scale, 1)); font-weight:800; color:var(--color-primary); background:color-mix(in srgb, var(--color-primary) 12%, transparent); padding:1px 6px; border-radius:8px; display:none;">-</span>
-                        <button type="button" class="button" onclick="clearRecurDateRange()" style="font-size:calc(10px * var(--font-scale, 1)); padding:2px 6px; color:var(--color-text-muted);" data-i18n-title="clearDateRange" title="إلغاء تحديد الفترة" data-i18n="clear">مسح</button>
+                        <button type="button" class="button" onclick="clearRecurDateRange()" style="font-size:calc(10px * var(--font-scale, 1)); padding:2px 6px; color:var(--color-text-muted);" title="إلغاء تحديد الفترة">مسح</button>
                     </div>
                 </div>
                 <button type="button" class="dual-date-trigger-btn" id="recur-range-btn"
@@ -4729,7 +4737,7 @@
                 <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:6px;">
                     <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:calc(11.5px * var(--font-scale, 1)); margin:0;">
                         <input type="checkbox" id="recur-cell-highlight" checked>
-                        <span data-i18n="highlightDayBackground">تلوين خلفية اليوم</span>
+                        <span>تلوين خلفية اليوم</span>
                     </label>
                     <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:calc(11.5px * var(--font-scale, 1)); margin:0;">
                         <input type="checkbox" id="recur-is-private" checked>
@@ -4741,17 +4749,17 @@
             <!-- Custom Day Background Image -->
             <div style="margin-bottom: 14px; padding: 8px 10px; background: rgba(148, 163, 184, 0.05); border: 1px solid var(--color-border); border-radius: 10px;">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span style="font-size:calc(11px * var(--font-scale, 1)); font-weight: bold;" data-i18n="customDayImageOptional">📷 صورة مخصصة لخلفية اليوم (اختياري):</span>
+                    <span style="font-size:calc(11px * var(--font-scale, 1)); font-weight: bold;">📷 صورة مخصصة لخلفية اليوم (اختياري):</span>
                     <div style="display: flex; gap: 6px;">
-                        <button type="button" class="button" onclick="document.getElementById('recur-image-file-input').click()" style="font-size:calc(11px * var(--font-scale, 1)); padding: 3px 8px;" data-i18n="uploadImage">📷 رفع صورة</button>
-                        <button type="button" class="button" id="recur-image-remove-btn" onclick="removeRecurImage()" style="display: none; font-size:calc(11px * var(--font-scale, 1)); padding: 3px 8px; color: #ef4444;" data-i18n="removeImage">❌ إزالة</button>
+                        <button type="button" class="button" onclick="document.getElementById('recur-image-file-input').click()" style="font-size:calc(11px * var(--font-scale, 1)); padding: 3px 8px;">📷 رفع صورة</button>
+                        <button type="button" class="button" id="recur-image-remove-btn" onclick="removeRecurImage()" style="display: none; font-size:calc(11px * var(--font-scale, 1)); padding: 3px 8px; color: #ef4444;">❌ إزالة</button>
                     </div>
                 </div>
                 <input type="file" id="recur-image-file-input" accept="image/*" style="display:none;" onchange="handleRecurImageFileSelect(event)">
                 <input type="hidden" id="recur-image-data" value="">
                 <div id="recur-image-preview-wrap" style="display: none; margin-top: 6px; align-items: center; gap: 8px;">
                     <img id="recur-image-preview-img" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid var(--color-primary);" alt="">
-                    <span style="font-size:calc(11px * var(--font-scale, 1)); color: var(--color-text-muted);" data-i18n="recurImageWillShow">سيتم عرض هذه الصورة كخلفية لخلية اليوم في التقويم</span>
+                    <span style="font-size:calc(11px * var(--font-scale, 1)); color: var(--color-text-muted);">سيتم عرض هذه الصورة كخلفية لخلية اليوم في التقويم</span>
                 </div>
             </div>
 
@@ -5062,7 +5070,7 @@
             </div>
 
             <div style="display:flex; justify-content:center; margin-bottom:16px;">
-                <button class="button btn-primary-action" onclick="startInteractiveTour()" data-i18n="tourStart"
+                <button class="button btn-primary-action" onclick="startInteractiveTour()"
                     style="width:auto; padding:10px 22px; font-size:calc(14px * var(--font-scale, 1)); font-weight:800; border-radius:12px; box-shadow:0 4px 16px color-mix(in srgb, var(--color-primary) 35%, transparent);">
                     🚀 بدء الجولة التفاعلية المصورة
                 </button>
@@ -5071,9 +5079,9 @@
             <div
                 style="display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow-y:auto; padding-inline-end:4px;">
                 <div class="settings-section" style="margin:0; padding:14px 16px;">
-                    <div data-i18n="helpNotesTitle" style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:var(--color-primary); margin-bottom:4px;">✍️
+                    <div style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:var(--color-primary); margin-bottom:4px;">✍️
                         إضافة الملاحظات ونافذة اليوم (الكمبيوتر والجوال)</div>
-                    <div data-i18n-html="helpNotesBody" style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">
+                    <div style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">
                         • <strong>على الكمبيوتر:</strong> اضغط على أي يوم فارغ، أو استخدم زر (+ إضافة ملاحظة) الظاهر أسفل اليوم لكتابة ملاحظات متعددة.<br>
                         • <strong>على الجوال:</strong> اضغط على أي يوم أو شكل ملاحظة لفتح <u>نافذة اليوم المنبثقة الشاملة</u>، لقراءة الملاحظات بخط كبير ومريح، تعديلها، حذفها، أو كتابة ملاحظات جديدة.<br>
                         • <strong>توسيع الكل (↕️):</strong> يمكنك التبديل بين الوضع المدمج وإظهار نصوص الملاحظات كاملة من زر القائمة.
@@ -5081,9 +5089,9 @@
                 </div>
 
                 <div class="settings-section" style="margin:0; padding:14px 16px;">
-                    <div data-i18n="helpPrivacyTitle" style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:#38bdf8; margin-bottom:4px;">🔒 الملاحظات الخاصة
+                    <div style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:#38bdf8; margin-bottom:4px;">🔒 الملاحظات الخاصة
                         مقابل العامة المشتركة</div>
-                    <div data-i18n-html="helpPrivacyBody" data-i18n-local-html="helpPrivacyLocal" style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">
+                    <div style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">
                         • 🔒 <strong>ملاحظة خاصة:</strong> تُحفظ محلياً على جهازك فقط ولا يراها أي شخص آخر في
                         الشبكة.<br>
                         • 👥 <strong>ملاحظة عامة / مشتركة:</strong> تتم مزامنتها فورياً عبر الخادم وتظهر لجميع
@@ -5093,9 +5101,9 @@
                 </div>
 
                 <div class="settings-section" style="margin:0; padding:14px 16px;">
-                    <div data-i18n="helpPinsTitle" style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:#eab308; margin-bottom:4px;">📌 تثبيت الملاحظات
+                    <div style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:#eab308; margin-bottom:4px;">📌 تثبيت الملاحظات
                         والحفظ الدائم</div>
-                    <div data-i18n-html="helpPinsBody" style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">
+                    <div style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">
                         • ⏳ <strong>الحذف التلقائي للأيام السابقة:</strong> الملاحظات غير المثبتة لا تُحذف بعد شهر من
                         لحظة إنشائها، بل تُحذف <u>بعد مرور 30 يوماً كاملة على انقضاء تاريخ اليوم نفسه في الماضي</u> (أي
                         تبقى محفوظة وموجودة للأيام المستقبلية، ولا تبدأ مهلة الـ 30 يوماً إلا بعد أن يمر تاريخ اليوم
@@ -5106,33 +5114,33 @@
                 </div>
 
                 <div class="settings-section" style="margin:0; padding:14px 16px;">
-                    <div data-i18n="helpRecurringTitle" style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:#a855f7; margin-bottom:4px;">🔁 الأحداث
+                    <div style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:#a855f7; margin-bottom:4px;">🔁 الأحداث
                         والملاحظات المتكررة</div>
-                    <div data-i18n="helpRecurringBody" style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">استخدم زر (🔁 إضافة حدث
+                    <div style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">استخدم زر (🔁 إضافة حدث
                         متكرر) لإنشاء مهام ومناسبات تتكرر أسبوعياً أو شهرياً أو سنوياً للمستقبل دون ملء الأيام السابقة.
                     </div>
                 </div>
 
                 <div class="settings-section" style="margin:0; padding:14px 16px;">
-                    <div data-i18n="helpJumpTitle" style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:var(--color-primary); margin-bottom:4px;">🎯
+                    <div style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:var(--color-primary); margin-bottom:4px;">🎯
                         التنقل والقفز السريع عبر الزمن</div>
-                    <div data-i18n="helpJumpBody" style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">زر (🎯 التنقل والقفز السريع)
+                    <div style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">زر (🎯 التنقل والقفز السريع)
                         يتيح لك الانتقال الفوري بين المناسبات والأعياد عبر السنين، أو إلى تاريخ محدد، أو تتبع ملاحظات
                         مستخدم معين خطوة بخطوة مع شريط التنقل العائم المباشر.</div>
                 </div>
 
-                <div class="settings-section" id="help-sync-section" style="margin:0; padding:14px 16px;">
-                    <div data-i18n="helpSyncTitle" data-i18n-local="helpLocalTitle" style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:#10b981; margin-bottom:4px;">🟢 حالة الاتصال
+                <div class="settings-section" style="margin:0; padding:14px 16px;">
+                    <div style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:#10b981; margin-bottom:4px;">🟢 حالة الاتصال
                         والتحديث الفوري</div>
-                    <div data-i18n="helpSyncBody" data-i18n-local="helpLocalBody" style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">شريط الحالة أعلى القائمة يوضح
+                    <div style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">شريط الحالة أعلى القائمة يوضح
                         الاتصال بالخادم (🟢 متصل مع مزامنة حية تلقائية / 🟠 غير متصل مع حفظ البيانات محلياً بأمان). انقر
                         على الشريط في أي وقت لإجراء تحديث ومزامنة فورية.</div>
                 </div>
 
-                <div class="settings-section" id="help-admin-section" style="margin:0; padding:14px 16px;">
-                    <div data-i18n="helpAdminTitle" style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:#f43f5e; margin-bottom:4px;">🛡️ لوحة المسؤول
+                <div class="settings-section" style="margin:0; padding:14px 16px;">
+                    <div style="font-weight:800; font-size:calc(13px * var(--font-scale, 1)); color:#f43f5e; margin-bottom:4px;">🛡️ لوحة المسؤول
                     </div>
-                    <div data-i18n="helpAdminBody" style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">تتيح للمسؤول قبول أو رفض
+                    <div style="font-size:calc(12px * var(--font-scale, 1)); line-height:1.6; color:var(--color-text);">تتيح للمسؤول قبول أو رفض
                         المستخدمين الجدد، حذف الحسابات، تفعيل نمط فتح الباب للجميع تلقائياً، وإدارة المناسبات والأيام
                         الخاصة. استخدم كلمة المرور التي أُعدت عند تشغيل الخادم لأول مرة.</div>
                 </div>
@@ -5423,11 +5431,11 @@
                 <div style="display:flex; flex-direction:column; gap:6px; margin-top:8px; padding-top:8px; border-top:1px solid var(--color-border);">
                     <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; font-size:calc(12px * var(--font-scale, 1));">
                         <input type="checkbox" id="print-include-shared-notes" checked style="width:18px; height:18px;">
-                        <span data-i18n="printIncludeSharedNotes">👥 Include shared notes from other users</span>
+                        <span>👥 تضمين الملاحظات المشتركة من المستخدمين الآخرين</span>
                     </label>
                     <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; font-size:calc(12px * var(--font-scale, 1));">
                         <input type="checkbox" id="print-include-recurring" checked style="width:18px; height:18px;">
-                        <span data-i18n="printIncludeRecurring">🔁 Include recurring events and tasks</span>
+                        <span>🔁 تضمين الأحداث والمهام المتكررة</span>
                     </label>
                     <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; font-size:calc(12px * var(--font-scale, 1));">
                         <input type="checkbox" id="print-include-notes" style="width:18px; height:18px;">
@@ -5525,8 +5533,8 @@
                 <div class="settings-row">
                     <label data-i18n="labelLanguage">اللغة</label>
                     <div class="segmented" id="lang-switch">
-                        <button data-lang="ar" data-i18n="languageArabic">العربية</button>
-                        <button data-lang="en" data-i18n="languageEnglish">English</button>
+                        <button data-lang="ar">العربية</button>
+                        <button data-lang="en">English</button>
                     </div>
                 </div>
 
@@ -5549,23 +5557,23 @@
                 </div>
 
                 <div class="settings-row">
-                    <label data-i18n="settingsWeekStart">أول يوم في الأسبوع (بداية الأسبوع)</label>
+                    <label>أول يوم في الأسبوع (بداية الأسبوع)</label>
                     <select id="settings-week-start-select" onchange="setWeekStartDay(parseInt(this.value, 10)); updateSliderLockUI();">
-                        <option value="6" data-i18n="weekdaySaturday">السبت</option>
-                        <option value="0" data-i18n="weekdaySunday">الأحد</option>
-                        <option value="1" data-i18n="weekdayMonday">الإثنين</option>
-                        <option value="2" data-i18n="weekdayTuesday">الثلاثاء</option>
-                        <option value="3" data-i18n="weekdayWednesday">الأربعاء</option>
-                        <option value="4" data-i18n="weekdayThursday">الخميس</option>
-                        <option value="5" data-i18n="weekdayFriday">الجمعة</option>
+                        <option value="6">السبت (Saturday)</option>
+                        <option value="0">الأحد (Sunday)</option>
+                        <option value="1">الإثنين (Monday)</option>
+                        <option value="2">الثلاثاء (Tuesday)</option>
+                        <option value="3">الأربعاء (Wednesday)</option>
+                        <option value="4">الخميس (Thursday)</option>
+                        <option value="5">الجمعة (Friday)</option>
                     </select>
                 </div>
 
                 <div class="settings-row">
-                    <label data-i18n="settingsSliderMode">نمط شريط الأيام العلوي</label>
+                    <label>نمط شريط الأيام العلوي</label>
                     <select id="settings-slider-mode-select" onchange="isSliderPinned = (this.value === 'pinned'); localStorage.isSliderPinned = isSliderPinned ? 'true' : 'false'; updateSliderLockUI();">
-                        <option value="pinned" data-i18n="sliderPinned">🔒 مثبت ومحمي من السحب بالخطأ (موصى به)</option>
-                        <option value="sliding" data-i18n="sliderSliding">🔓 تفاعلي (سحب حر بالماوس أو اللمس)</option>
+                        <option value="pinned">🔒 مثبت ومحمي من السحب بالخطأ (موصى به)</option>
+                        <option value="sliding">🔓 تفاعلي (سحب حر بالماوس أو اللمس)</option>
                     </select>
                 </div>
 
@@ -5580,6 +5588,11 @@
                             style="width:auto; padding:5px 12px; font-weight:bold;">A+</button>
                     </div>
                 </div>
+                <div class="settings-row">
+                    <label for="pinch-view-zoom" data-i18n="zoomGestures">Pinch to change calendar view</label>
+                    <input type="checkbox" id="pinch-view-zoom" onchange="setPinchViewZoom(this.checked)" style="width:20px;height:20px;">
+                </div>
+                <p class="settings-hint" data-i18n="zoomGesturesHelp">Change views after a deliberate pinch</p>
             </div>
 
             <div class="settings-section">
@@ -5588,7 +5601,7 @@
                     <div style="flex:1;">
                         <label style="display:block; margin-bottom:4px; font-size:calc(11px * var(--font-scale, 1));"
                             data-i18n="weekendNameAr">الاسم بالعربية</label>
-                        <input type="text" id="weekend-name-ar" data-i18n-placeholder="weekendNamePlaceholder" placeholder="عطلة نهاية الأسبوع" style="width:100%;">
+                        <input type="text" id="weekend-name-ar" placeholder="عطلة نهاية الأسبوع" style="width:100%;">
                     </div>
                     <div style="flex:1;">
                         <label style="display:block; margin-bottom:4px; font-size:calc(11px * var(--font-scale, 1));"
@@ -5633,7 +5646,7 @@
                     </div>
                     <div class="field">
                         <label data-i18n="fieldNameAr">الاسم بالعربية</label>
-                        <input type="text" id="ind-name-ar" data-i18n-placeholder="exampleEventNameAr" placeholder="مثال: عيد الفطر المبارك">
+                        <input type="text" id="ind-name-ar" placeholder="مثال: عيد الفطر المبارك">
                     </div>
                     <div class="field">
                         <label data-i18n="fieldNameEn">الاسم بالإنجليزية</label>
@@ -5925,7 +5938,7 @@
                 <!-- Special Days & Weekend Section -->
                 <div id="day-modal-indicators-section" style="display: none;">
                     <div style="font-size:calc(12px * var(--font-scale, 1)); font-weight: 700; color: var(--color-text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 5px;">
-                        <span>📌</span> <span data-i18n="dayModalIndicatorsTitle">المناسبات وعطلة نهاية الأسبوع:</span>
+                        <span>📌</span> <span>المناسبات وعطلة نهاية الأسبوع:</span>
                     </div>
                     <div id="day-modal-indicators-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
                 </div>
@@ -5960,18 +5973,18 @@
                             <span style="font-size:calc(12px * var(--font-scale, 1)); font-weight: 700;" data-i18n="dayModalAddNoteTitle">إضافة ملاحظة جديدة</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px;">
-                            <button type="button" id="day-modal-composer-priv-btn" onclick="toggleDayModalComposerPrivacy()" class="note-privacy-btn" style="font-size:calc(11px * var(--font-scale, 1)); padding: 3px 8px; border-radius: 6px;" data-i18n="notePrivate">🔒 خاص بي</button>
-                            <button type="button" id="day-modal-composer-pin-btn" onclick="toggleDayModalComposerPin()" class="note-pin-btn" style="font-size:calc(11px * var(--font-scale, 1)); padding: 3px 7px; border-radius: 6px;" data-i18n-title="pinNote" title="تثبيت الملاحظة">📍</button>
+                            <button type="button" id="day-modal-composer-priv-btn" onclick="toggleDayModalComposerPrivacy()" class="note-privacy-btn" style="font-size:calc(11px * var(--font-scale, 1)); padding: 3px 8px; border-radius: 6px;">🔒 خاص بي</button>
+                            <button type="button" id="day-modal-composer-pin-btn" onclick="toggleDayModalComposerPin()" class="note-pin-btn" style="font-size:calc(11px * var(--font-scale, 1)); padding: 3px 7px; border-radius: 6px;" title="تثبيت الملاحظة">📍</button>
                         </div>
                     </div>
                     <div class="note-time-select-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; background: color-mix(in srgb, var(--color-surface) 80%, transparent); padding: 5px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);">
                         <label style="display: flex; align-items: center; gap: 6px; font-size:calc(11.5px * var(--font-scale, 1)); font-weight: 700; cursor: pointer; user-select: none;">
                             <input type="checkbox" id="day-modal-composer-has-time-cb" onchange="toggleDayModalComposerTime()">
-                            <span data-i18n="timeRange">⏰ فترة زمنية / Time range</span>
+                            <span>⏰ فترة زمنية / Time range</span>
                         </label>
-                        <span id="day-modal-time-range" hidden><label data-i18n="from">من / From <input type="time" step="60" aria-label="Start time" data-i18n-aria-label="startTime" onchange="defaultDayNoteEndTime()" id="day-modal-composer-time-input" style="display: none; padding: 3px 8px; font-size:calc(12px * var(--font-scale, 1)); font-weight: 700; border-radius: 6px; border: 1px solid var(--color-primary); background: var(--color-panel-bg); color: var(--color-text);" value="09:00"></label> <label data-i18n="to">إلى / To <input type="time" step="60" id="day-modal-composer-end-time-input" aria-label="End time" data-i18n-aria-label="endTime" value="10:00"></label><small data-i18n="timeRangeNextDayNotice">Earlier end times finish on the following day.</small></span>
+                        <span id="day-modal-time-range" hidden><label>من / From <input type="time" step="60" aria-label="وقت البداية / Start time" onchange="defaultDayNoteEndTime()" id="day-modal-composer-time-input" style="display: none; padding: 3px 8px; font-size:calc(12px * var(--font-scale, 1)); font-weight: 700; border-radius: 6px; border: 1px solid var(--color-primary); background: var(--color-panel-bg); color: var(--color-text);" value="09:00"></label> <label>إلى / To <input type="time" step="60" id="day-modal-composer-end-time-input" aria-label="وقت النهاية / End time" value="10:00"></label><small> إذا كانت النهاية قبل البداية، تنتهي الفترة في اليوم التالي. / Earlier end times finish the next day.</small></span>
                     </div>
-                    <textarea id="day-modal-composer-textarea" rows="3" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-panel-bg); color: var(--color-text); font-family: inherit; font-size:calc(13.5px * var(--font-scale, 1)); resize: vertical; min-height: 65px;" data-i18n-placeholder="dayNotePlaceholder" placeholder="اكتب ملاحظتك لهذا اليوم..."></textarea>
+                    <textarea id="day-modal-composer-textarea" rows="3" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-panel-bg); color: var(--color-text); font-family: inherit; font-size:calc(13.5px * var(--font-scale, 1)); resize: vertical; min-height: 65px;" placeholder="اكتب ملاحظتك لهذا اليوم..."></textarea>
                     <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
                         <button type="button" class="button btn-primary-action" id="day-modal-composer-save-btn" onclick="saveNewNoteFromDayModal()" style="padding: 6px 16px; font-size:calc(12.5px * var(--font-scale, 1)); font-weight: 700; border-radius: 8px;" data-i18n="dayModalSaveNote">💾 حفظ الملاحظة</button>
                     </div>
@@ -5983,7 +5996,7 @@
             <div class="modal-footer" style="padding: 10px 16px; border-top: 1px solid var(--color-panel-border); background: var(--color-surface); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
                 <button type="button" class="button" onclick="closeDayDetailModal()" data-i18n="closeBtn" style="padding: 6px 16px; font-size:calc(12px * var(--font-scale, 1));">إغلاق</button>
                 <div style="display: flex; gap: 6px;">
-                    <button type="button" class="button btn-primary-action" onclick="openDayViewFromModal()" style="font-size:calc(11.5px * var(--font-scale, 1)); padding: 6px 12px;" data-i18n="openFullDayView">📅 فتح في عرض اليوم الكامل</button>
+                    <button type="button" class="button btn-primary-action" onclick="openDayViewFromModal()" style="font-size:calc(11.5px * var(--font-scale, 1)); padding: 6px 12px;">📅 فتح في عرض اليوم الكامل</button>
                     <button type="button" class="button" onclick="openRecurringModalFromDayModal()" style="font-size:calc(11.5px * var(--font-scale, 1)); padding: 6px 12px;" data-i18n="addRecurringEvent">🔁 حدث متكرر</button>
                 </div>
             </div>
@@ -5999,8 +6012,8 @@
                 <div style="display:flex; align-items:center; gap:8px;">
                     <span style="font-size:calc(20px * var(--font-scale, 1));">📥</span>
                     <div>
-                        <h2 style="margin:0; font-size:calc(16px * var(--font-scale, 1)); font-weight:800;" data-i18n="importTitle">استيراد المناسبات والأيام الخاصة الذكي</h2>
-                        <div style="font-size:calc(11.5px * var(--font-scale, 1)); color:var(--color-text-muted); font-weight:600;" data-i18n="importSubtitle">يدعم ملفات CSV، Excel، PDF، التقويمات ICS، لصق النصوص، والصور</div>
+                        <h2 style="margin:0; font-size:calc(16px * var(--font-scale, 1)); font-weight:800;">استيراد المناسبات والأيام الخاصة الذكي</h2>
+                        <div style="font-size:calc(11.5px * var(--font-scale, 1)); color:var(--color-text-muted); font-weight:600;">يدعم ملفات CSV، Excel، PDF، التقويمات ICS، لصق النصوص، والصور</div>
                     </div>
                 </div>
                 <button type="button" class="icon-btn" onclick="closeUniversalImportModal()">&times;</button>
@@ -6008,9 +6021,9 @@
 
             <!-- Import Source Tabs -->
             <div class="import-tabs-row">
-                <button type="button" class="import-tab-btn active" id="import-tab-file-btn" onclick="switchImportTab('file')" data-i18n="importFileTab">📁 Upload File (CSV / Excel / PDF / ICS)</button>
-                <button type="button" class="import-tab-btn" id="import-tab-paste-btn" onclick="switchImportTab('paste')" data-i18n="importPasteTab">📋 Paste Text or Table</button>
-                <button type="button" class="import-tab-btn" id="import-tab-image-btn" onclick="switchImportTab('image')" data-i18n="importImageTab">🖼️ Schedule or Announcement Image</button>
+                <button type="button" class="import-tab-btn active" id="import-tab-file-btn" onclick="switchImportTab('file')">📁 رفع ملف (CSV / Excel / PDF / ICS)</button>
+                <button type="button" class="import-tab-btn" id="import-tab-paste-btn" onclick="switchImportTab('paste')">📋 لصق نص أو جدول</button>
+                <button type="button" class="import-tab-btn" id="import-tab-image-btn" onclick="switchImportTab('image')">🖼️ صورة جدول أو تعميم</button>
             </div>
 
             <!-- Tab 1: File Upload & Dropzone -->
@@ -6018,16 +6031,16 @@
                 <div class="import-dropzone" id="import-file-dropzone" onclick="document.getElementById('import-file-input').click()">
                     <span style="font-size:calc(36px * var(--font-scale, 1));">📂</span>
                     <div style="font-size:calc(13.5px * var(--font-scale, 1)); font-weight:800; color:var(--color-text);">
-                        <span data-i18n="importDropPrompt">Drag and drop a file here, or click to choose one</span>
+                        اسحب وأفلت الملف هنا، أو انقر للاختيار من جهازك
                     </div>
                     <div style="font-size:calc(11.5px * var(--font-scale, 1)); color:var(--color-text-muted);">
-                        <span data-i18n="importDropHint">The calendar will detect dates and event names automatically</span>
+                        يقوم المحلل الذكي بقراءة التواريخ وأسماء المناسبات تلقائياً
                     </div>
                     <div class="format-chips-row">
                         <span class="format-chip">📊 Excel (.xlsx, .xls)</span>
                         <span class="format-chip">📄 CSV / TSV (.csv, .tsv)</span>
-                        <span class="format-chip" data-i18n="importPdfFormat">📑 PDF document (.pdf)</span>
-                        <span class="format-chip" data-i18n="importIcsFormat">📅 iCalendar (.ics)</span>
+                        <span class="format-chip">📑 مستند PDF (.pdf)</span>
+                        <span class="format-chip">📅 تقويم iCalendar (.ics)</span>
                     </div>
                     <input type="file" id="import-file-input" accept=".csv,.tsv,.xlsx,.xls,.ics,.pdf,.txt,image/*" style="display:none;" onchange="handleImportFileInput(this)">
                 </div>
@@ -6036,33 +6049,33 @@
             <!-- Tab 2: Direct Text / Table Paste -->
             <div id="import-tab-paste-content" style="display:none;">
                 <div style="margin-bottom:8px; font-size:calc(12px * var(--font-scale, 1)); font-weight:700; color:var(--color-text);">
-                    <span data-i18n="importPasteIntro">Paste dates and events from a message, email, or notice:</span>
+                    الصق التواريخ والمناسبات من أي نص (واتساب، بريد إلكتروني، تعميم):
                 </div>
-                    <textarea id="import-paste-textarea" rows="6" style="width:100%; box-sizing:border-box; padding:10px; border-radius:10px; border:1px solid var(--color-border); background:var(--color-panel-bg); color:var(--color-text); font-family:inherit; font-size:calc(12.5px * var(--font-scale, 1)); resize:vertical;" data-i18n-placeholder="importPastePlaceholder" placeholder="Examples the calendar can recognize:
+                <textarea id="import-paste-textarea" rows="6" style="width:100%; box-sizing:border-box; padding:10px; border-radius:10px; border:1px solid var(--color-border); background:var(--color-panel-bg); color:var(--color-text); font-family:inherit; font-size:calc(12.5px * var(--font-scale, 1)); resize:vertical;" placeholder="أمثلة يمكن للنظام التعرف عليها تلقائياً:
 2026-09-23 اليوم الوطني السعودي
 1448-09-01 غرة شهر رمضان المبارك
 15/10/2026 بداية إجازة الخريف
 Eid Al-Adha 2026-05-27"></textarea>
                 <div style="display:flex; justify-content:flex-end; margin-top:8px;">
-                    <button type="button" class="button btn-primary-action" onclick="parsePastedTextImport()" style="font-size:calc(12px * var(--font-scale, 1)); padding:5px 14px;" data-i18n="importParseButton">🔍 Detect Events</button>
+                    <button type="button" class="button btn-primary-action" onclick="parsePastedTextImport()" style="font-size:calc(12px * var(--font-scale, 1)); padding:5px 14px;">🔍 تحليل واستخراج المناسبات</button>
                 </div>
             </div>
 
             <!-- Tab 3: Image / Schedule Flyer Helper -->
             <div id="import-tab-image-content" style="display:none;">
                 <div style="margin-bottom:8px; font-size:calc(12px * var(--font-scale, 1)); font-weight:700; color:var(--color-text);">
-                    <span data-i18n="importImageIntro">Upload a school schedule or event announcement:</span>
+                    رفع صورة جدول دراسي أو إعلان مناسبات رسمية:
                 </div>
                 <div class="import-dropzone" onclick="document.getElementById('import-image-input').click()">
                     <span style="font-size:calc(32px * var(--font-scale, 1));">🖼️</span>
-                    <div style="font-size:calc(13px * var(--font-scale, 1)); font-weight:800;" data-i18n="importImageDrop">Drop a calendar image or choose one from your device</div>
-                    <div style="font-size:calc(11px * var(--font-scale, 1)); color:var(--color-text-muted);" data-i18n="importImageFormats">PNG, JPG, and WebP are supported</div>
+                    <div style="font-size:calc(13px * var(--font-scale, 1)); font-weight:800;">اسحب صورة التقويم أو التقطها هنا</div>
+                    <div style="font-size:calc(11px * var(--font-scale, 1)); color:var(--color-text-muted);">يدعم PNG, JPG, WebP</div>
                     <input type="file" id="import-image-input" accept="image/*" style="display:none;" onchange="handleImportImageInput(this)">
                 </div>
                 <div id="import-image-preview-wrap" style="display:none; margin-top:10px; text-align:center;">
                     <img id="import-image-preview" style="max-height:180px; max-width:100%; border-radius:8px; border:1px solid var(--color-border);" alt="Preview">
                     <div style="margin-top:6px; font-size:calc(11.5px * var(--font-scale, 1)); color:var(--color-text-muted);">
-                        <span data-i18n="importImageTip">💡 Copy the dates shown in the image into the Paste Text tab to add them.</span>
+                        💡 يمكنك كتابة أو نسخ نصوص التواريخ الظاهرة في الصورة أعلاه في خانة "لصق نص" لاستخراجها فوراً!
                     </div>
                 </div>
             </div>
@@ -6074,11 +6087,11 @@ Eid Al-Adha 2026-05-27"></textarea>
             <div id="import-preview-section" style="display:none; margin-top:12px; flex-direction:column; flex:1; overflow:hidden;">
                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
                     <div style="font-size:calc(12.5px * var(--font-scale, 1)); font-weight:800; color:var(--color-text);">
-                        <span data-i18n="importDetectedEvents">✅ Detected events</span> (<span id="import-detected-count">0</span>):
+                        ✅ المناسبات المكتشفة (<span id="import-detected-count">0</span>):
                     </div>
                     <div style="display:flex; align-items:center; gap:6px;">
-                        <button type="button" class="button" onclick="selectAllImportItems(true)" style="font-size:calc(10.5px * var(--font-scale, 1)); padding:2px 8px;" data-i18n="selectAll">تحديد الكل</button>
-                        <button type="button" class="button" onclick="selectAllImportItems(false)" style="font-size:calc(10.5px * var(--font-scale, 1)); padding:2px 8px;" data-i18n="deselectAll">إلغاء التحديد</button>
+                        <button type="button" class="button" onclick="selectAllImportItems(true)" style="font-size:calc(10.5px * var(--font-scale, 1)); padding:2px 8px;">تحديد الكل</button>
+                        <button type="button" class="button" onclick="selectAllImportItems(false)" style="font-size:calc(10.5px * var(--font-scale, 1)); padding:2px 8px;">إلغاء التحديد</button>
                     </div>
                 </div>
 
@@ -6087,10 +6100,10 @@ Eid Al-Adha 2026-05-27"></textarea>
                         <thead>
                             <tr>
                                 <th style="width:30px;"><input type="checkbox" id="import-select-all-cb" onchange="selectAllImportItems(this.checked)" checked></th>
-                                <th style="width:110px;" data-i18n="importDate">Date</th>
-                                <th data-i18n="importEventName">Event name</th>
-                                <th style="width:65px;" data-i18n="fieldIcon">Icon</th>
-                                <th style="width:65px;" data-i18n="fieldColor">Color</th>
+                                <th style="width:110px;">التاريخ</th>
+                                <th>اسم المناسبة / الحدث</th>
+                                <th style="width:65px;">الأيقونة</th>
+                                <th style="width:65px;">اللون</th>
                             </tr>
                         </thead>
                         <tbody id="import-preview-tbody"></tbody>
@@ -6099,10 +6112,10 @@ Eid Al-Adha 2026-05-27"></textarea>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:8px; border-top:1px solid var(--color-border);">
                     <div style="font-size:calc(11.5px * var(--font-scale, 1)); color:var(--color-text-muted);">
-                        <span data-i18n="importFooterHint">Imported events will be added to your calendar’s special days.</span>
+                        المناسبات المستوردة ستضاف مباشرة إلى الأيام الخاصة في تقويمك.
                     </div>
                     <button type="button" class="button btn-primary-action" id="import-execute-btn" onclick="executeImportSelectedItems()" style="padding:6px 18px; font-size:calc(12.5px * var(--font-scale, 1)); font-weight:800;">
-                        <span data-i18n="importSelectedButton">✨ Import Selected Events</span>
+                        ✨ استيراد المناسبات المحددة
                     </button>
                 </div>
             </div>
@@ -6116,31 +6129,31 @@ Eid Al-Adha 2026-05-27"></textarea>
         <div class="modal-panel" style="width: min(500px, 94vw); text-align: center; border-radius: 20px; padding: 24px;">
             <div style="font-size:calc(38px * var(--font-scale, 1)); margin-bottom: 8px;">🗓️✨</div>
             <h2 style="margin: 0 0 8px; font-size:calc(18px * var(--font-scale, 1)); font-weight: 800; color: var(--color-text);">
-                <span data-i18n="onboardingWelcome">مرحباً بك في التقويم المستمر!</span>
+                مرحباً بك في التقويم المستمر!
             </h2>
             <div style="font-size:calc(13px * var(--font-scale, 1)); color: var(--color-text-muted); margin-bottom: 20px; line-height: 1.5;">
-                <span data-i18n="onboardingIntro">لنوفر لك أفضل تجربة مريحة، اختر أول يوم في أسبوعك المفضل، وقد قمنا بتثبيت شريط الأيام 🔒 افتراضياً لمنع أي سحب أو نقر غير مقصود.</span>
+                لنوفر لك أفضل تجربة مريحة، اختر أول يوم في أسبوعك المفضل، وقد قمنا بتثبيت شريط الأيام 🔒 افتراضياً لمنع أي سحب أو نقر غير مقصود.
             </div>
 
             <div style="text-align: start; margin-bottom: 18px;">
                 <label style="display: block; font-size:calc(12px * var(--font-scale, 1)); font-weight: 700; color: var(--color-text); margin-bottom: 8px;">
-                    <span data-i18n="onboardingFirstDay">ما هو أول يوم في أسبوعك؟</span>
+                    ما هو أول يوم في أسبوعك؟
                 </label>
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
                     <label class="day-chip active" id="onboard-day-sat" style="display:flex; flex-direction:column; align-items:center; padding:10px; cursor:pointer; border-radius:10px;" onclick="selectOnboardingDay(6)">
                         <span style="font-size:calc(16px * var(--font-scale, 1));">🌟</span>
-                        <span style="font-weight:800; font-size:calc(12px * var(--font-scale, 1));" data-i18n="weekdaySaturday">السبت</span>
-                        <span style="font-size:calc(10px * var(--font-scale, 1)); opacity:0.8;" data-i18n="onboardingMostCommon">(الأكثر شيوعاً)</span>
+                        <span style="font-weight:800; font-size:calc(12px * var(--font-scale, 1));">السبت</span>
+                        <span style="font-size:calc(10px * var(--font-scale, 1)); opacity:0.8;">(الأكثر شيوعاً)</span>
                     </label>
                     <label class="day-chip" id="onboard-day-sun" style="display:flex; flex-direction:column; align-items:center; padding:10px; cursor:pointer; border-radius:10px;" onclick="selectOnboardingDay(0)">
                         <span style="font-size:calc(16px * var(--font-scale, 1));">☀️</span>
-                        <span style="font-weight:800; font-size:calc(12px * var(--font-scale, 1));" data-i18n="weekdaySunday">الأحد</span>
-                        <span style="font-size:calc(10px * var(--font-scale, 1)); opacity:0.8;" data-i18n="onboardingTraditional">(تقليدي)</span>
+                        <span style="font-weight:800; font-size:calc(12px * var(--font-scale, 1));">الأحد</span>
+                        <span style="font-size:calc(10px * var(--font-scale, 1)); opacity:0.8;">(تقليدي)</span>
                     </label>
                     <label class="day-chip" id="onboard-day-mon" style="display:flex; flex-direction:column; align-items:center; padding:10px; cursor:pointer; border-radius:10px;" onclick="selectOnboardingDay(1)">
                         <span style="font-size:calc(16px * var(--font-scale, 1));">💼</span>
-                        <span style="font-weight:800; font-size:calc(12px * var(--font-scale, 1));" data-i18n="weekdayMonday">الإثنين</span>
-                        <span style="font-size:calc(10px * var(--font-scale, 1)); opacity:0.8;" data-i18n="onboardingWorkWeek">(دولي / عمل)</span>
+                        <span style="font-weight:800; font-size:calc(12px * var(--font-scale, 1));">الإثنين</span>
+                        <span style="font-size:calc(10px * var(--font-scale, 1)); opacity:0.8;">(دولي / عمل)</span>
                     </label>
                 </div>
             </div>
@@ -6148,11 +6161,11 @@ Eid Al-Adha 2026-05-27"></textarea>
             <div style="background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface)); border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent); border-radius: 12px; padding: 12px; margin-bottom: 20px; text-align: start; display: flex; align-items: flex-start; gap: 8px;">
                 <span style="font-size:calc(18px * var(--font-scale, 1));">🔒</span>
                 <div style="font-size:calc(11.5px * var(--font-scale, 1)); line-height: 1.5; color: var(--color-text);">
-                    <strong data-i18n="onboardingSliderPinned">شريط الأيام مثبت:</strong> <span data-i18n="onboardingSliderBody">تم قفل سحب الأيام لمنع الحركة بالخطأ، ويمكنك فتحه 🔓 أو تغيير اليوم متى شئت من زر القفل العلوي أو الإعدادات.</span>
+                    <strong>شريط الأيام مثبت:</strong> تم قفل سحب الأيام لمنع الحركة بالخطأ، ويمكنك فتحه 🔓 أو تغيير اليوم متى شئت من زر القفل العلوي أو الإعدادات.
                 </div>
             </div>
 
-            <button type="button" class="button btn-primary-action" onclick="finishWeekStartOnboarding()" data-i18n="onboardingStart" style="width: 100%; padding: 10px; font-size:calc(14px * var(--font-scale, 1)); font-weight: 800; border-radius: 12px;">
+            <button type="button" class="button btn-primary-action" onclick="finishWeekStartOnboarding()" style="width: 100%; padding: 10px; font-size:calc(14px * var(--font-scale, 1)); font-weight: 800; border-radius: 12px;">
                 🚀 حفظ وبدء الاستخدام
             </button>
         </div>
@@ -6184,7 +6197,7 @@ Eid Al-Adha 2026-05-27"></textarea>
                 monthsShort: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
                 hijriMonths: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', "ذو القعدة", 'ذو الحجة'],
                 strings: {
-                    appTitle: 'التقويم المستمر', viewDay: '📅 يومي (24 س)', viewWeek: '🗓️ أسبوعي', viewYear: '📆 سنوي', viewCosmic: '🌌 كوني',
+                    appTitle: 'التقويم المستمر', needsTitle: '🛒 الاحتياجات', zoomGestures: 'التكبير والتصغير بإصبعين', zoomGesturesHelp: 'تغيير العرض عند تجاوز حد الإيماءة', viewYears: '⏳ السنوات', viewDay: '📅 يومي (24 س)', viewWeek: '🗓️ أسبوعي', viewYear: '📆 سنوي', viewCosmic: '🌌 كوني',
                     smartImport: '📥 استيراد ملف مناسبات ذكي', weekStartControl: '🎯 ضبط بداية الأسبوع وقفل الشريط', avatarPreviewTitle: 'معاينة الأيقونة',
                     scrollToday: '📍 الذهاب لليوم', expandAllCells: '↕️ توسيع الكل', collapseAllCells: '↕️ طي الخلايا',
                     refresh: '🔄 تحديث', print: '📤 تصدير وطباعة', help: '❓ مساعدة', settings: '⚙️ الإعدادات',
@@ -6314,60 +6327,7 @@ Eid Al-Adha 2026-05-27"></textarea>
                     emojiNoResults: 'لا توجد أيقونات مطابقة',
                     emojiCategoryUsed: '⭐ المستخدمة والمحفوظة',
                     emojiOnlineResults: '🌐 نتائج إضافية من الإنترنت (انقر للحفظ والاستخدام):',
-                    emojiOnlineSearching: '⏳ جاري البحث المتقدم عبر الإنترنت...',
-                    tourStart: '🚀 بدء الجولة التفاعلية المصورة',
-                    helpNotesTitle: '✍️ إضافة الملاحظات ونافذة اليوم (الكمبيوتر والجوال)',
-                    helpNotesBody: '• <strong>على الكمبيوتر:</strong> اضغط على يوم فارغ أو استخدم (+ إضافة ملاحظة) لإضافة ملاحظات متعددة.<br>• <strong>على الجوال:</strong> اضغط على يوم أو ملاحظة لفتح نافذة اليوم وقراءة الملاحظات أو تعديلها أو إضافة ملاحظة.<br>• <strong>توسيع الكل (↕️):</strong> اعرض نصوص الملاحظات كاملة من زر القائمة.',
-                    helpPrivacyTitle: '🔒 الملاحظات الخاصة مقابل الملاحظات المشتركة',
-                    helpPrivacyBody: '• 🔒 <strong>ملاحظة خاصة:</strong> تُحفظ على جهازك فقط ولا يراها الآخرون.<br>• 👥 <strong>ملاحظة مشتركة:</strong> تتم مزامنتها عبر الخادم وتظهر للمستخدمين المشاركين. استخدم زر القفل للتبديل بين الحالتين.',
-                    helpPrivacyLocal: 'تُحفظ الملاحظات في مساحة التخزين المحلية لهذا المتصفح على هذا الجهاز. استخدم <strong>تصدير نسخة احتياطية</strong> لحفظ نسخة أو نقلها إلى نسخة التقويم على الخادم.',
-                    helpPinsTitle: '📌 تثبيت الملاحظات والحفظ الدائم',
-                    helpPinsBody: '• ⏳ <strong>الحذف التلقائي:</strong> تبدأ مهلة الثلاثين يوماً بعد مرور تاريخ الملاحظة، ولا تُحذف الملاحظات المستقبلية.<br>• 📌 <strong>التثبيت:</strong> اضغط الدبوس للاحتفاظ بالملاحظة وعدم حذفها تلقائياً.',
-                    helpRecurringTitle: '🔁 الأحداث والملاحظات المتكررة',
-                    helpRecurringBody: 'استخدم زر (🔁 إضافة حدث متكرر) لإنشاء حدث أسبوعي أو شهري أو سنوي.',
-                    helpJumpTitle: '🎯 التنقل السريع عبر التقويم',
-                    helpJumpBody: 'استخدم أداة التنقل للانتقال إلى تاريخ أو مناسبة أو ملاحظة مستخدم.',
-                    helpSyncTitle: '🟢 المزامنة والتخزين المحلي',
-                    helpSyncBody: 'تعرض شارة الحالة اتصال التقويم بالخادم. انقر عليها لمزامنة التغييرات الآن.',
-                    helpLocalTitle: '💾 حفظ البيانات والنسخ الاحتياطية',
-                    helpLocalBody: 'تُحفظ التغييرات تلقائياً على هذا الجهاز وفي هذا المتصفح. استخدم Export backup لتنزيل نسخة JSON، ثم استوردها على جهاز آخر أو في نسخة التقويم على الخادم.',
-                    helpAdminTitle: '🛡️ لوحة المسؤول',
-                    helpAdminBody: 'يمكن للمسؤول مراجعة الحسابات وإدارة المستخدمين والأيام الخاصة.',
-                    onboardingWelcome: 'مرحباً بك في التقويم المستمر!',
-                    onboardingIntro: 'اختر أول يوم في أسبوعك. شريط الأيام مثبت افتراضياً لمنع السحب أو النقر غير المقصود.',
-                    onboardingFirstDay: 'ما أول يوم في أسبوعك؟',
-                    weekdaySaturday: 'السبت', weekdaySunday: 'الأحد', weekdayMonday: 'الإثنين', weekdayTuesday: 'الثلاثاء', weekdayWednesday: 'الأربعاء', weekdayThursday: 'الخميس', weekdayFriday: 'الجمعة',
-                    onboardingMostCommon: '(الأكثر شيوعاً)', onboardingTraditional: '(تقليدي)', onboardingWorkWeek: '(دولي / عمل)',
-                    onboardingSliderPinned: 'شريط الأيام مثبت:',
-                    onboardingSliderBody: 'قفلنا سحب الأيام لمنع الحركة بالخطأ. يمكنك فتحه 🔓 أو تغيير اليوم من زر القفل أو الإعدادات.',
-                    onboardingStart: '🚀 حفظ وبدء الاستخدام',
-                    settingsWeekStart: 'أول يوم في الأسبوع', settingsSliderMode: 'نمط شريط الأيام العلوي', languageArabic: 'العربية', languageEnglish: 'الإنجليزية',
-                    weekendNamePlaceholder: 'عطلة نهاية الأسبوع', exampleEventNameAr: 'مثال: عيد الفطر المبارك',
-                    sliderPinned: '🔒 مثبت لمنع السحب غير المقصود (موصى به)', sliderSliding: '🔓 تفاعلي (اسحب بالماوس أو اللمس)',
-                    iconOptional: 'الأيقونة (اختياري)', noIcon: 'بدون أيقونة',
-                    recurTextPlaceholder: 'مثال: إجازة أو تمرين، أو اتركه فارغاً لاستخدام أيقونة فقط...',
-                    fieldEndDayOptional: 'إلى يوم (اختياري)', sameDay: 'اليوم نفسه', recurPeriodOptional: 'فترة التكرار (اختياري):',
-                    clearDateRange: 'إلغاء تحديد الفترة', clear: 'مسح', highlightDayBackground: 'تلوين خلفية اليوم',
-                    customDayImageOptional: '📷 صورة مخصصة لخلفية اليوم (اختياري):', uploadImage: '📷 رفع صورة', removeImage: '❌ إزالة',
-                    recurImageWillShow: 'ستُعرض هذه الصورة كخلفية ليوم التقويم.',
-                    dayModalIndicatorsTitle: 'المناسبات وعطلة نهاية الأسبوع:',
-                    timeRange: '⏰ فترة زمنية', from: 'من', to: 'إلى', startTime: 'وقت البداية', endTime: 'وقت النهاية',
-                    timeRangeNextDayNotice: 'إذا كان وقت النهاية أسبق من البداية، تنتهي الفترة في اليوم التالي.',
-                    dayNotePlaceholder: 'اكتب ملاحظة لهذا اليوم...', openFullDayView: '📅 فتح عرض اليوم الكامل',
-                    printIncludeSharedNotes: '👥 تضمين ملاحظات المستخدمين الآخرين', printIncludeRecurring: '🔁 تضمين الأحداث والمهام المتكررة',
-                    importTitle: 'استيراد المناسبات والأيام الخاصة',
-                    importSubtitle: 'يدعم CSV وExcel وPDF وICS والنصوص والصور.',
-                    importFileTab: '📁 رفع ملف (CSV / Excel / PDF / ICS)', importPasteTab: '📋 لصق نص أو جدول', importImageTab: '🖼️ صورة جدول أو إعلان',
-                    importDropPrompt: 'اسحب الملف إلى هنا أو انقر لاختياره من جهازك.',
-                    importDropHint: 'يكتشف التقويم التواريخ وأسماء المناسبات تلقائياً.',
-                    importPdfFormat: '📑 مستند PDF (.pdf)', importIcsFormat: '📅 تقويم iCalendar (.ics)',
-                    importPasteIntro: 'الصق التواريخ والمناسبات من رسالة أو بريد إلكتروني أو تعميم:',
-                    importPastePlaceholder: 'أمثلة يمكن للتقويم التعرّف عليها:\n2026-09-23 اليوم الوطني السعودي\n1448-09-01 بداية رمضان\n15/10/2026 بداية إجازة الخريف\nEid Al-Adha 2026-05-27',
-                    importParseButton: '🔍 تحليل المناسبات', importImageIntro: 'ارفع صورة جدول دراسي أو إعلان مناسبة رسمية:',
-                    importImageDrop: 'أفلت صورة التقويم هنا أو اختر صورة من جهازك.', importImageFormats: 'الأنواع المدعومة: PNG وJPG وWebP.',
-                    importImageTip: '💡 انسخ التواريخ الظاهرة في الصورة إلى تبويب لصق النص لإضافتها.',
-                    importDetectedEvents: '✅ المناسبات المكتشفة', deselectAll: 'إلغاء تحديد الكل', importDate: 'التاريخ', importEventName: 'اسم المناسبة',
-                    importFooterHint: 'ستُضاف المناسبات المستوردة إلى الأيام الخاصة في تقويمك.', importSelectedButton: '✨ استيراد المناسبات المحددة'
+                    emojiOnlineSearching: '⏳ جاري البحث المتقدم عبر الإنترنت...'
                 }
             },
             en: {
@@ -6377,7 +6337,7 @@ Eid Al-Adha 2026-05-27"></textarea>
                 monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
                 hijriMonths: ['Muharram', 'Safar', "Rabi' I", "Rabi' II", 'Jumada I', 'Jumada II', 'Rajab', "Sha'ban", 'Ramadan', 'Shawwal', "Dhu al-Qi'dah", 'Dhu al-Hijjah'],
                 strings: {
-                    appTitle: 'Continuous Calendar', viewDay: '📅 Day (24h)', viewWeek: '🗓️ Week', viewYear: '📆 Year', viewCosmic: '🌌 Cosmic',
+                    appTitle: 'Continuous Calendar', needsTitle: '🛒 Needs', zoomGestures: 'Pinch to change calendar view', zoomGesturesHelp: 'Change views after a deliberate pinch', viewYears: '⏳ Years', viewDay: '📅 Day (24h)', viewWeek: '🗓️ Week', viewYear: '📆 Year', viewCosmic: '🌌 Cosmic',
                     smartImport: '📥 Import events file', weekStartControl: '🎯 Set week start and lock the slider', avatarPreviewTitle: 'Avatar preview',
                     scrollToday: '📍 Go to Today', expandAllCells: '↕️ Expand All', collapseAllCells: '↕️ Collapse Cells',
                     refresh: '🔄 Refresh', print: '📤 Export & Print', help: '❓ Help', settings: '⚙️ Settings',
@@ -6508,60 +6468,7 @@ Eid Al-Adha 2026-05-27"></textarea>
                     btnLaunchHUD: '🎯 Launch Floating Stepper HUD',
                     btnPrev: '◀ Prev',
                     btnNext: 'Next ▶',
-                    noUserNotesFound: 'No written notes found for this user.',
-                    tourStart: '🚀 Start the interactive tour',
-                    helpNotesTitle: '✍️ Add notes and use the day window (desktop and mobile)',
-                    helpNotesBody: '• <strong>Desktop:</strong> Click a blank day or use (+ Add note) to add multiple notes.<br>• <strong>Mobile:</strong> Tap a day or note to open its day window, read or edit notes, or add a note.<br>• <strong>Expand all (↕️):</strong> Show complete note text from the menu.',
-                    helpPrivacyTitle: '🔒 Private and shared notes',
-                    helpPrivacyBody: '• 🔒 <strong>Private note:</strong> Saved only on your device and hidden from other users.<br>• 👥 <strong>Shared note:</strong> Synced through the server for other calendar users. Use the lock button to switch between the two.',
-                    helpPrivacyLocal: 'Notes are saved in this browser on this device. Use <strong>Export backup</strong> to save a copy or move your data into the hosted calendar.',
-                    helpPinsTitle: '📌 Pin notes to keep them',
-                    helpPinsBody: '• ⏳ <strong>Automatic cleanup:</strong> The 30-day period starts after the note date has passed. Future notes are kept.<br>• 📌 <strong>Pin:</strong> Click the pin to keep a note from being deleted automatically.',
-                    helpRecurringTitle: '🔁 Recurring events and notes',
-                    helpRecurringBody: 'Use (🔁 Add recurring event) to create a weekly, monthly, or yearly event.',
-                    helpJumpTitle: '🎯 Move quickly through the calendar',
-                    helpJumpBody: 'Use the navigator to jump to a date, event, or user note.',
-                    helpSyncTitle: '🟢 Sync and local storage',
-                    helpSyncBody: 'The status badge shows whether the calendar is connected to the server. Click it to sync changes now.',
-                    helpLocalTitle: '💾 Local saves and backups',
-                    helpLocalBody: 'Changes are saved automatically in this browser on this device. Use Export backup to download a JSON copy, then import it on another device or in the hosted calendar.',
-                    helpAdminTitle: '🛡️ Admin panel',
-                    helpAdminBody: 'Admins can review accounts, manage users, and edit special days.',
-                    onboardingWelcome: 'Welcome to Continuous Calendar!',
-                    onboardingIntro: 'Choose the first day of your week. The day slider is pinned by default to prevent accidental movement.',
-                    onboardingFirstDay: 'Which day starts your week?',
-                    weekdaySaturday: 'Saturday', weekdaySunday: 'Sunday', weekdayMonday: 'Monday', weekdayTuesday: 'Tuesday', weekdayWednesday: 'Wednesday', weekdayThursday: 'Thursday', weekdayFriday: 'Friday',
-                    onboardingMostCommon: '(Most common)', onboardingTraditional: '(Traditional)', onboardingWorkWeek: '(International / work)',
-                    onboardingSliderPinned: 'Day slider is pinned:',
-                    onboardingSliderBody: 'The day slider is locked to prevent accidental movement. Unlock it 🔓 or change the day from the lock button or Settings.',
-                    onboardingStart: '🚀 Save and start',
-                    settingsWeekStart: 'First day of the week', settingsSliderMode: 'Day slider mode', languageArabic: 'Arabic', languageEnglish: 'English',
-                    weekendNamePlaceholder: 'Weekend name in Arabic', exampleEventNameAr: 'e.g. Eid al-Fitr',
-                    sliderPinned: '🔒 Pinned to prevent accidental movement (recommended)', sliderSliding: '🔓 Interactive (drag with mouse or touch)',
-                    iconOptional: 'Icon (optional)', noIcon: 'No icon',
-                    recurTextPlaceholder: 'e.g. Vacation or exercise, or leave blank to use only an icon...',
-                    fieldEndDayOptional: 'End day (optional)', sameDay: 'Same day', recurPeriodOptional: 'Repeat period (optional):',
-                    clearDateRange: 'Clear selected period', clear: 'Clear', highlightDayBackground: 'Highlight the day background',
-                    customDayImageOptional: '📷 Custom day background image (optional):', uploadImage: '📷 Upload image', removeImage: '❌ Remove',
-                    recurImageWillShow: 'This image will appear as the calendar day background.',
-                    dayModalIndicatorsTitle: 'Events and weekend:',
-                    timeRange: '⏰ Time range', from: 'From', to: 'To', startTime: 'Start time', endTime: 'End time',
-                    timeRangeNextDayNotice: 'If the end time is earlier than the start, the event ends on the following day.',
-                    dayNotePlaceholder: 'Write a note for this day...', openFullDayView: '📅 Open full day view',
-                    printIncludeSharedNotes: '👥 Include shared notes from other users', printIncludeRecurring: '🔁 Include recurring events and tasks',
-                    importTitle: 'Import events and special days',
-                    importSubtitle: 'Supports CSV, Excel, PDF, ICS, pasted text, and images.',
-                    importFileTab: '📁 Upload file (CSV / Excel / PDF / ICS)', importPasteTab: '📋 Paste text or table', importImageTab: '🖼️ Schedule or event image',
-                    importDropPrompt: 'Drag a file here or click to choose one from your device.',
-                    importDropHint: 'The calendar detects dates and event names automatically.',
-                    importPdfFormat: '📑 PDF document (.pdf)', importIcsFormat: '📅 iCalendar (.ics)',
-                    importPasteIntro: 'Paste dates and events from a message, email, or notice:',
-                    importPastePlaceholder: 'Examples the calendar can recognize:\n2026-09-23 Saudi National Day\n1448-09-01 Start of Ramadan\n15/10/2026 Autumn break begins\nEid Al-Adha 2026-05-27',
-                    importParseButton: '🔍 Detect events', importImageIntro: 'Upload a school schedule or official event notice:',
-                    importImageDrop: 'Drop a calendar image here or choose one from your device.', importImageFormats: 'Supported formats: PNG, JPG, and WebP.',
-                    importImageTip: '💡 Copy the dates shown in the image into the Paste Text tab to add them.',
-                    importDetectedEvents: '✅ Detected events', deselectAll: 'Deselect all', importDate: 'Date', importEventName: 'Event name',
-                    importFooterHint: 'Imported events will be added to your calendar special days.', importSelectedButton: '✨ Import selected events'
+                    noUserNotesFound: 'No written notes found for this user.'
                 }
             }
         };
@@ -6585,14 +6492,7 @@ Eid Al-Adha 2026-05-27"></textarea>
         function applyStaticTranslations() {
             document.querySelectorAll('[data-i18n]').forEach(function (el) {
                 var key = el.getAttribute('data-i18n');
-                if (window.CALENDAR_STANDALONE && el.hasAttribute('data-i18n-local')) key = el.getAttribute('data-i18n-local');
                 el.textContent = tr(key);
-            });
-
-            document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
-                var key = el.getAttribute('data-i18n-html');
-                if (window.CALENDAR_STANDALONE && el.hasAttribute('data-i18n-local-html')) key = el.getAttribute('data-i18n-local-html');
-                el.innerHTML = tr(key);
             });
 
             document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
@@ -6604,77 +6504,9 @@ Eid Al-Adha 2026-05-27"></textarea>
                 var key = el.getAttribute('data-i18n-title');
                 el.title = tr(key);
             });
-            document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
-                var key = el.getAttribute('data-i18n-aria-label');
-                el.setAttribute('aria-label', tr(key));
-            });
-            applyCalendarChromeTranslations();
             if (typeof updateExpandCellsButtonUI === 'function') {
                 updateExpandCellsButtonUI();
             }
-        }
-
-        function applyCalendarChromeTranslations() {
-            var english = currentLang === 'en';
-            var labels = {
-                'slider-spacer-title': ['Month', 'الشهر'],
-                'calendar-view-day-label': ['Day', 'يومي'],
-                'calendar-view-week-label': ['Week', 'أسبوعي'],
-                'calendar-view-year-label': ['Year', 'سنوي'],
-                'calendar-view-decade-label': ['Decade', 'سنوات'],
-                'calendar-view-cosmic-label': ['Cosmic', 'الكون'],
-                'calendar-import-label': ['Import events', 'استيراد مناسبات'],
-                'calendar-backup-export-label': ['Export backup', 'تصدير نسخة احتياطية'],
-                'calendar-backup-import-label': ['Import backup', 'استيراد نسخة احتياطية'],
-                'keybox-import-label': ['Import file', 'استيراد ملف'],
-                'cosmic-center-label': ['Earth and Moon', 'الأرض والقمر'],
-                'cosmic-return-label': ['Calendar', 'العودة للتقويم'],
-                'cosmic-earth-label': ['Earth', 'الأرض'],
-                'cosmic-solar-label': ['Solar system', 'النظام الشمسي'],
-                'cosmic-galaxy-label': ['Galaxy', 'المجرة'],
-                'cosmic-universe-label': ['Cosmic web', 'النسيج الكوني'],
-                'space-stage-tag': ['3D · Illustrative model', '3D · نموذج توضيحي'],
-                'space-play-label': ['Ⅱ Pause animation', 'Ⅱ إيقاف الحركة'],
-                'space-reset-label': ['↺ Reset view', '↺ إعادة العرض'],
-                'cosmic-retry-label': ['Retry', 'إعادة المحاولة']
-            };
-            Object.keys(labels).forEach(function (id) {
-                var el = document.getElementById(id);
-                if (el) el.textContent = labels[id][english ? 0 : 1];
-            });
-            var titles = {
-                day: ['Day view', 'عرض اليوم'],
-                week: ['Week view', 'التقويم الأسبوعي المستمر'],
-                year: ['Year view', 'عرض كل شهور السنة في شبكة'],
-                decade: ['Decade view', 'عرض مصفوفة السنوات'],
-                cosmic: ['Cosmic view', 'رحلة كونية']
-            };
-            Object.keys(titles).forEach(function (view) {
-                var button = document.querySelector('#view-mode-selector [data-view="' + view + '"]');
-                if (button) button.title = titles[view][english ? 0 : 1];
-            });
-            var titleLabels = [
-                ['[onclick="shiftWeekStart(-1)"]', 'Move week start earlier by one day', 'تقديم بداية الأسبوع يوماً'],
-                ['[onclick="shiftWeekStart(1)"]', 'Move week start later by one day', 'تأخير بداية الأسبوع يوماً'],
-                ['#slider-lock-toggle-btn', 'Toggle the slider lock', 'انقر للتبديل بين التثبيت 🔒 والسحب التفاعلي 🔓'],
-                ['#calendar-view-toolbar .zoom-btn:first-of-type', 'Zoom out', 'تصغير الرؤية (Zoom Out)'],
-                ['#calendar-view-toolbar .zoom-btn:last-of-type', 'Zoom in', 'تكبير الرؤية (Zoom In)'],
-                ['#calendar-view-toolbar button[onclick="openUniversalImportModal()"]', 'Import events and special days from a file', 'استيراد المناسبات والأيام الخاصة من ملف (CSV, Excel, PDF, صور)'],
-                ['#calendar-view-toolbar button[onclick="openWeekStartModal()"]', 'Set the first day of the week', 'تحديد بداية الأسبوع'],
-                ['#side-recur-btn', 'Add a recurring event', 'إضافة حدث متكرر']
-            ];
-            titleLabels.forEach(function (entry) {
-                var el = document.querySelector(entry[0]);
-                if (el) el.title = entry[english ? 1 : 2];
-            });
-            var cosmic = document.getElementById('calendar-cosmic-view');
-            if (cosmic) cosmic.setAttribute('aria-label', english ? '3D space explorer' : 'مستكشف الفضاء ثلاثي الأبعاد');
-            var scale = document.getElementById('cosmic-scale-selector');
-            if (scale) scale.setAttribute('aria-label', english ? 'Scale' : 'المقياس');
-            var zoomIn = document.getElementById('space-zoom-in');
-            var zoomOut = document.getElementById('space-zoom-out');
-            if (zoomIn) zoomIn.setAttribute('aria-label', english ? 'Zoom in' : 'تكبير');
-            if (zoomOut) zoomOut.setAttribute('aria-label', english ? 'Zoom out' : 'تصغير');
         }
 
         function setLanguage(lang) {
@@ -6684,9 +6516,6 @@ Eid Al-Adha 2026-05-27"></textarea>
 
             document.documentElement.setAttribute('lang', lang);
             document.documentElement.setAttribute('dir', LANGS[lang].dir);
-            document.title = lang === 'ar' ? 'التقويم المستمر | Continuous Calendar' : 'Continuous Calendar';
-            var appTitleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-            if (appTitleMeta) appTitleMeta.content = lang === 'ar' ? 'التقويم المستمر' : 'Continuous Calendar';
 
             applyStaticTranslations();
             renderLangSwitch();
@@ -6697,19 +6526,15 @@ Eid Al-Adha 2026-05-27"></textarea>
             renderPresetButtons();
             renderIconPicker();
             renderWeekdaySlider();
-            renderRecurringEventsInKeybox();
-            updateSliderLockUI();
             populateFormMonths();
             updateUserProfilePill();
             updateSyncStatusPill();
 
-            if (calendarTableElement) loadCalendarAroundDate(todayDate);
             Needs.applyLanguage();
             if (currentCalendarView === 'needs') Needs.render();
             if (currentCalendarView === 'day') renderDayView(activeDayViewDate, true);
             if (currentCalendarView === 'year') renderYearView(activeYearViewYear);
             if (currentCalendarView === 'decade') renderDecadeView(activeDecadeStartYear);
-            if (currentCalendarView === 'cosmic' && window.CalendarSpace) setCosmicStep(currentCosmicStep);
             updateViewToolbarUI();
         }
 
@@ -7586,199 +7411,6 @@ Eid Al-Adha 2026-05-27"></textarea>
         }
 
         var indicators = loadIndicators();
-
-        var CALENDAR_BACKUP_FORMAT = 'continuous-calendar-backup';
-        var CALENDAR_BACKUP_SETTINGS = [
-            'calendarLang', 'calendarTheme', 'weekStartDay', 'calendarNoteDisplayLang',
-            'calendarTextScale', 'calendarWeekendDays', 'isAllCellsExpanded',
-            'calendarZoomLevel', 'isSliderPinned', 'weekStartConfigured', 'isAllCellsExpanded'
-        ];
-
-        function exportCalendarBackup() {
-            var notes = {};
-            for (var i = 0; i < localStorage.length; i++) {
-                var key = localStorage.key(i);
-                if (!key || !key.startsWith('notes_')) continue;
-                try {
-                    var list = JSON.parse(localStorage.getItem(key));
-                    if (Array.isArray(list) && list.length) notes[key.slice(6)] = list;
-                } catch (e) { }
-            }
-            var settings = {};
-            CALENDAR_BACKUP_SETTINGS.forEach(function (key) {
-                var value = localStorage.getItem(key);
-                if (value !== null) settings[key] = value;
-            });
-            var data = {
-                notes: notes,
-                recurringEvents: safeBackupJSON(localStorage.getItem('calendarRecurringEvents'), []),
-                indicators: safeBackupJSON(localStorage.getItem('calendarIndicators'), indicators || []),
-                needs: safeBackupJSON(localStorage.getItem('calendarNeeds'), null),
-                settings: settings
-            };
-            var backup = { format: CALENDAR_BACKUP_FORMAT, version: 1, exportedAt: new Date().toISOString(), data: data };
-            var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-            var url = URL.createObjectURL(blob);
-            var link = document.createElement('a');
-            link.href = url;
-            link.download = 'continuous-calendar-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-            showQuickToast(currentLang === 'ar' ? 'تم تنزيل نسخة التقويم الاحتياطية.' : 'Calendar backup downloaded.');
-        }
-
-        function safeBackupJSON(raw, fallback) {
-            try { return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
-        }
-
-        function mergeBackupRecords(existing, incoming) {
-            var byId = Object.create(null);
-            (Array.isArray(existing) ? existing : []).forEach(function (item) {
-                if (item && item.id) byId[item.id] = item;
-            });
-            (Array.isArray(incoming) ? incoming : []).forEach(function (item) {
-                if (item && item.id) byId[item.id] = item;
-            });
-            return Object.keys(byId).map(function (id) { return byId[id]; });
-        }
-
-        function importNeedsBackupToServer(imported) {
-            return CalendarAPI.request('/api/needs').then(function (response) {
-                var current = response.needs;
-                if (!current || !Array.isArray(current.categories) || !Array.isArray(current.items)) throw new Error('Needs data is unavailable.');
-                var categoryIds = Object.create(null);
-                var addedCount = 0;
-                var chain = Promise.resolve();
-                imported.categories.forEach(function (source) {
-                    chain = chain.then(function () {
-                        var found = current.categories.find(function (category) {
-                            return category.name && category.name.trim().toLowerCase() === String(source.name || '').trim().toLowerCase();
-                        });
-                        if (found) { categoryIds[source.id] = found.id; return; }
-                        return CalendarAPI.request('/api/needs/categories', {
-                            method: 'POST', body: { action: 'add', name: source.name, nameEn: source.nameEn || '' }
-                        }).then(function (result) {
-                            current = result.needs;
-                            var created = current.categories.find(function (category) {
-                                return category.name === source.name && (category.nameEn || '') === (source.nameEn || '');
-                            });
-                            if (!created) throw new Error('Could not restore a Needs category.');
-                            categoryIds[source.id] = created.id;
-                        });
-                    });
-                });
-                imported.items.forEach(function (source) {
-                    chain = chain.then(function () {
-                        var categoryId = categoryIds[source.categoryId] || source.categoryId;
-                        var duplicate = current.items.some(function (item) {
-                            return item.title === source.title && item.categoryId === categoryId && (item.deadline || null) === (source.deadline || null);
-                        });
-                        if (duplicate) return;
-                        return CalendarAPI.request('/api/needs/items', {
-                            method: 'POST', body: { action: 'add', title: source.title, categoryId: categoryId, deadline: source.deadline || null }
-                        }).then(function (result) {
-                            current = result.needs;
-                            addedCount++;
-                            if (!source.completedAt) return;
-                            var created = current.items.find(function (item) {
-                                return item.title === source.title && item.categoryId === categoryId && (item.deadline || null) === (source.deadline || null) && !item.completedAt;
-                            });
-                            if (!created) return;
-                            return CalendarAPI.request('/api/needs/items', {
-                                method: 'POST', body: { action: 'complete', id: created.id, version: created.version, completed: true }
-                            }).then(function (completed) { current = completed.needs; });
-                        });
-                    });
-                });
-                return chain.then(function () {
-                    if (typeof Needs !== 'undefined') { Needs.receive(current); Needs.render(); }
-                    if (typeof refreshVisibleCalendarNotesAndIndicators === 'function') refreshVisibleCalendarNotesAndIndicators();
-                    return addedCount;
-                });
-            });
-        }
-
-        function importCalendarBackup(event) {
-            var input = event && event.target;
-            var file = input && input.files && input.files[0];
-            if (!file) return;
-            if (file.size > 25 * 1024 * 1024) {
-                alert(currentLang === 'ar' ? 'حجم النسخة الاحتياطية أكبر من 25 ميغابايت.' : 'The backup is larger than 25 MB.');
-                input.value = '';
-                return;
-            }
-            var reader = new FileReader();
-            reader.onload = function () {
-                try {
-                    var backup = JSON.parse(reader.result);
-                    if (!backup || backup.format !== CALENDAR_BACKUP_FORMAT || backup.version !== 1 || !backup.data) {
-                        throw new Error(currentLang === 'ar' ? 'صيغة النسخة الاحتياطية غير مدعومة.' : 'This backup format is not supported.');
-                    }
-                    var data = backup.data;
-                    var noteCount = 0;
-                    Object.keys(data.notes || {}).forEach(function (parentId) {
-                        if (!/^(?:\d{1,2}_\d{1,2}_\d{4}|\d{4}-\d{2}-\d{2})$/.test(parentId) || !Array.isArray(data.notes[parentId])) return;
-                        var current = loadNotesForDay(parentId);
-                        var incoming = data.notes[parentId].filter(function (note) { return note && note.id; });
-                        if (CalendarAPI.getToken() && !(window.CALENDAR_STANDALONE)) {
-                            incoming = incoming.map(function (note) { return Object.assign({}, note, { author: currentUser.username || currentUser.name || 'User' }); });
-                        }
-                        var merged = mergeBackupRecords(current, incoming);
-                        noteCount += Math.max(0, merged.length - current.length);
-                        saveNotesForDay(parentId, merged);
-                    });
-
-                    if (Array.isArray(data.recurringEvents)) {
-                        var oldEvents = safeBackupJSON(localStorage.getItem('calendarRecurringEvents'), []);
-                        var events = mergeBackupRecords(oldEvents, data.recurringEvents);
-                        if (CalendarAPI.getToken() && !(window.CALENDAR_STANDALONE)) {
-                            events = events.map(function (item) { return Object.assign({}, item, { author: currentUser.username || currentUser.name || 'User' }); });
-                        }
-                        saveRecurringEvents(events);
-                    }
-                    if (Array.isArray(data.indicators) && data.indicators.length) {
-                        indicators = mergeBackupRecords(indicators, data.indicators);
-                        saveIndicators();
-                    }
-                    var needsImport = Promise.resolve(0);
-                    if (data.needs && Array.isArray(data.needs.categories) && Array.isArray(data.needs.items)) {
-                        try {
-                            if (window.CALENDAR_STANDALONE && typeof Needs !== 'undefined') {
-                                localStorage.calendarNeeds = JSON.stringify(data.needs);
-                                data.needs.viewer = { id: 'local-device', role: 'admin' };
-                                Needs.receive(data.needs);
-                            } else if (CalendarAPI.getToken()) needsImport = importNeedsBackupToServer(data.needs).catch(function () { return -1; });
-                            else localStorage.calendarNeeds = JSON.stringify(data.needs);
-                        } catch (e) { }
-                    }
-                    Object.keys(data.settings || {}).forEach(function (key) {
-                        if (CALENDAR_BACKUP_SETTINGS.indexOf(key) !== -1) localStorage.setItem(key, String(data.settings[key]));
-                    });
-                    notesMemoryCache = Object.create(null);
-                    setLanguage(getPreferredLang());
-                    if (calendarTableElement) loadCalendarAroundDate(todayDate || new Date());
-                    if (window.CALENDAR_STANDALONE && typeof Needs !== 'undefined') Needs.render();
-                    needsImport.then(function (needsCount) {
-                        var needsMessage = needsCount > 0 ? (currentLang === 'ar' ? ' · احتياجات جديدة: ' : ' · Needs added: ') + needsCount
-                            : needsCount < 0 ? (currentLang === 'ar' ? ' · تعذر نقل قائمة الاحتياجات' : ' · Needs list could not be moved') : '';
-                        showQuickToast(currentLang === 'ar'
-                            ? 'تم استيراد بيانات التقويم. الملاحظات الجديدة: ' + noteCount + needsMessage
-                            : 'Calendar data imported. New notes: ' + noteCount + needsMessage);
-                    });
-                } catch (err) {
-                    alert(err.message || (currentLang === 'ar' ? 'تعذرت قراءة النسخة الاحتياطية.' : 'Could not read this backup.'));
-                } finally {
-                    input.value = '';
-                }
-            };
-            reader.onerror = function () {
-                alert(currentLang === 'ar' ? 'تعذرت قراءة الملف.' : 'Could not read the file.');
-                input.value = '';
-            };
-            reader.readAsText(file);
-        }
 
         function parseISODate(s) {
             var parts = s.split('-');
@@ -10120,7 +9752,7 @@ Eid Al-Adha 2026-05-27"></textarea>
                     colorPicker.style.padding = '0';
                     colorPicker.style.border = 'none';
                     colorPicker.style.cursor = 'pointer';
-                    colorPicker.title = currentLang === 'ar' ? 'تعديل لون المناسبة' : 'Edit event color';
+                    colorPicker.title = 'تعديل لون المناسبة / Edit Color';
                     colorPicker.onchange = function () {
                         ind.color = colorPicker.value;
                         swatch.style.background = ind.color;
@@ -10131,7 +9763,7 @@ Eid Al-Adha 2026-05-27"></textarea>
                     var del = document.createElement('button');
                     del.className = 'icon-btn small';
                     del.textContent = '✕';
-                    del.title = currentLang === 'ar' ? 'حذف المناسبة' : 'Delete event';
+                    del.title = 'حذف المناسبة / Delete Holiday';
                     del.onclick = function () { deleteIndicator(ind.id); };
 
                     row.appendChild(colorPicker);
@@ -11743,7 +11375,7 @@ Eid Al-Adha 2026-05-27"></textarea>
             var lang = LANGS[currentLang] || LANGS.ar;
 
             var dayName = lang.weekdayLong[date.getDay()];
-            var hijriStr = dayName + (currentLang === 'ar' ? '، ' : ', ') + hijri.day + ' ' + lang.hijriMonths[hijri.month - 1] + ' ' + hijri.year + ' ' + (currentLang === 'ar' ? 'هـ' : 'AH');
+            var hijriStr = dayName + '، ' + hijri.day + ' ' + lang.hijriMonths[hijri.month - 1] + ' ' + hijri.year + ' ' + (currentLang === 'ar' ? 'هـ' : 'AH');
             var gregStr = date.getDate() + ' ' + lang.monthsShort[date.getMonth()] + ' ' + date.getFullYear() + ' ' + (currentLang === 'ar' ? 'م' : 'AD');
 
             var titleEl = document.getElementById('day-modal-title');
@@ -11833,9 +11465,7 @@ Eid Al-Adha 2026-05-27"></textarea>
                     var wkTitle = document.createElement('span');
                     wkTitle.style.fontSize = '12px';
                     wkTitle.style.fontWeight = '700';
-                    var weekendName = currentLang === 'ar' ? (userWk.nameAr || userWk.nameEn || 'عطلة نهاية الأسبوع') : (userWk.nameEn || userWk.nameAr || 'Weekend');
-                    var excludedWeekendText = currentLang === 'ar' ? ' (مستثنى - يوم عمل)' : ' (Excluded · workday)';
-                    wkTitle.textContent = (userWk.icon || '🌴') + ' ' + weekendName + (isWkExcluded ? excludedWeekendText : '');
+                    wkTitle.innerHTML = (userWk.icon || '🌴') + ' ' + (userWk.nameAr || 'عطلة نهاية الأسبوع') + (isWkExcluded ? ' <span style="color:#ef4444; font-size:calc(11px * var(--font-scale, 1));">(مستثنى - يوم عمل)</span>' : '');
                     wkCard.appendChild(wkTitle);
 
                     var wkBtn = document.createElement('button');
@@ -11844,7 +11474,7 @@ Eid Al-Adha 2026-05-27"></textarea>
                     wkBtn.style.fontSize = '11px';
                     wkBtn.style.padding = '3px 8px';
                     if (isWkExcluded) {
-                        wkBtn.textContent = currentLang === 'ar' ? '↩️ إعادة كعطلة' : '↩️ Restore weekend';
+                        wkBtn.textContent = '↩️ إعادة كعطلة';
                         wkBtn.onclick = function () {
                             userWk.excludedDates = (userWk.excludedDates || []).filter(function (d) { return d !== parentId; });
                             saveUserWeekend(userWk);
@@ -11852,7 +11482,7 @@ Eid Al-Adha 2026-05-27"></textarea>
                             refreshVisibleCalendarCells();
                         };
                     } else {
-                        wkBtn.textContent = currentLang === 'ar' ? '🗑️ استثناء (يوم عمل)' : '🗑️ Mark as workday';
+                        wkBtn.textContent = '🗑️ استثناء (يوم عمل)';
                         wkBtn.style.color = '#ef4444';
                         wkBtn.onclick = function () {
                             userWk.excludedDates = userWk.excludedDates || [];
@@ -12215,8 +11845,8 @@ Eid Al-Adha 2026-05-27"></textarea>
                         [fromInput, toInput].forEach(function(input) { input.type = 'time'; input.step = '60'; });
                         fromInput.value = note.time || '';
                         toInput.value = note.endTime || '';
-                        fromInput.setAttribute('aria-label', currentLang === 'ar' ? 'وقت البداية' : 'Start time');
-                        toInput.setAttribute('aria-label', currentLang === 'ar' ? 'وقت النهاية' : 'End time');
+                        fromInput.setAttribute('aria-label', 'وقت البداية / Start time');
+                        toInput.setAttribute('aria-label', 'وقت النهاية / End time');
                         rangeEditor.appendChild(fromInput);
                         rangeEditor.appendChild(document.createTextNode('–'));
                         rangeEditor.appendChild(toInput);
@@ -14652,6 +14282,8 @@ Eid Al-Adha 2026-05-27"></textarea>
             if (wkStartSel) wkStartSel.value = weekStartDay;
             var sliderModeSel = document.getElementById('settings-slider-mode-select');
             if (sliderModeSel) sliderModeSel.value = isSliderPinned ? 'pinned' : 'sliding';
+            var pinchZoomCheckbox = document.getElementById('pinch-view-zoom');
+            if (pinchZoomCheckbox) pinchZoomCheckbox.checked = pinchViewZoomEnabled;
 
             var isAdmin = isUserAdmin();
             var badge = document.getElementById('admin-special-days-badge');
@@ -14688,7 +14320,6 @@ Eid Al-Adha 2026-05-27"></textarea>
             var track = document.getElementById('weekday-slider-track');
             if (btn) {
                 btn.className = 'slider-lock-pill ' + (isSliderPinned ? 'is-locked' : 'is-sliding');
-                btn.title = currentLang === 'ar' ? 'انقر للتبديل بين التثبيت 🔒 والسحب التفاعلي 🔓' : 'Toggle the slider lock';
             }
             if (icon) icon.textContent = isSliderPinned ? '🔒' : '🔓';
             if (text) text.textContent = isSliderPinned ? (currentLang === 'ar' ? 'مثبت' : 'Pinned') : (currentLang === 'ar' ? 'سحب حر' : 'Sliding');
@@ -14699,8 +14330,6 @@ Eid Al-Adha 2026-05-27"></textarea>
                 var lang = LANGS[currentLang] || LANGS.ar;
                 weekStartText.textContent = (currentLang === 'ar' ? 'البداية: ' : 'Start: ') + lang.weekdayShort[weekStartDay];
             }
-            var weekStartButton = document.querySelector('#calendar-view-toolbar button[onclick="openWeekStartModal()"]');
-            if (weekStartButton) weekStartButton.title = currentLang === 'ar' ? 'تحديد بداية الأسبوع' : 'Set the first day of the week';
         }
 
         function shiftWeekStart(delta) {
@@ -14718,7 +14347,6 @@ Eid Al-Adha 2026-05-27"></textarea>
         }
 
         function openWeekStartModal() {
-            applyStaticTranslations();
             var modal = document.getElementById('week-start-onboarding-modal');
             if (modal) modal.classList.add('open');
             selectOnboardingDay(weekStartDay);
@@ -14780,6 +14408,7 @@ Eid Al-Adha 2026-05-27"></textarea>
         var VIEW_ZOOM_LEVELS = ['cosmic', 'decade', 'year', 'week', 'day'];
 
         function switchCalendarView(mode, targetDate) {
+            if (mode === 'needs') { openNeedsPopup(); return; }
             currentCalendarView = mode;
             var anchorDate = targetDate ? new Date(targetDate) : new Date();
             if (isNaN(anchorDate.getTime())) anchorDate = new Date();
@@ -14787,9 +14416,7 @@ Eid Al-Adha 2026-05-27"></textarea>
             activeYearViewYear = anchorDate.getFullYear();
             activeDecadeStartYear = Math.floor(anchorDate.getFullYear() / 10) * 10 - 2;
             document.body.classList.toggle('space-view-open', mode === 'cosmic');
-            document.body.classList.toggle('needs-view-open', mode === 'needs');
-            document.getElementById('calendar-needs-view').hidden = mode !== 'needs';
-            document.getElementById('needs-shortcut').setAttribute('aria-pressed', String(mode === 'needs'));
+            document.body.classList.remove('needs-view-open');
             if (mode !== 'cosmic' && window.CalendarSpace) window.CalendarSpace.hide();
             // Hide all view containers
             var calTable = document.getElementById('calendar');
@@ -14813,8 +14440,7 @@ Eid Al-Adha 2026-05-27"></textarea>
             }
 
             // Render matching view
-            if (mode === 'needs') Needs.show();
-            else if (mode === 'day') renderDayView(activeDayViewDate);
+            if (mode === 'day') renderDayView(activeDayViewDate);
             else if (mode === 'year') renderYearView(activeYearViewYear);
             else if (mode === 'decade') renderDecadeView(activeDecadeStartYear);
             else if (mode === 'cosmic') initCosmicUniverseView();
@@ -14854,11 +14480,55 @@ Eid Al-Adha 2026-05-27"></textarea>
                     'year': (currentLang === 'ar' ? 'سنوي' : 'Year'),
                     'decade': (currentLang === 'ar' ? 'سنوات' : 'Decade'),
                     'cosmic': (currentLang === 'ar' ? 'الكون' : 'Cosmic'),
-                    'needs': (currentLang === 'ar' ? 'الاحتياجات' : 'Needs')
                 };
                 zoomDisplay.textContent = labels[currentCalendarView] || currentCalendarView;
             }
         }
+
+        function goToTodayFromToolbar() {
+            var today = new Date(); todayDate = today;
+            if (currentCalendarView === 'week') loadCalendarAroundDate(today, today);
+            else if (currentCalendarView === 'day') switchCalendarView('day', today);
+            else if (currentCalendarView === 'year') { activeYearViewYear = today.getFullYear(); renderYearView(activeYearViewYear); }
+            else if (currentCalendarView === 'decade') { activeDecadeStartYear = Math.floor(today.getFullYear() / 10) * 10 - 2; renderDecadeView(activeDecadeStartYear); }
+            else if (currentCalendarView === 'cosmic') switchCalendarView('week', today);
+        }
+        function openNeedsPopup() {
+            var panel = document.getElementById('calendar-needs-view'); if (!panel) return;
+            panel.hidden = false; document.body.classList.add('needs-popup-open');
+            panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true');
+            Needs.show();
+            var close = panel.querySelector('.needs-heading .icon-btn'); if (close) close.focus();
+        }
+        function closeNeedsPopup() {
+            var panel = document.getElementById('calendar-needs-view'); if (!panel) return;
+            panel.hidden = true; document.body.classList.remove('needs-popup-open'); panel.removeAttribute('aria-modal');
+            document.getElementById('needs-shortcut').focus();
+        }
+        var pinchViewZoomEnabled = false, pinchStartDistance = 0, pinchTriggered = false;
+        function setPinchViewZoom(enabled) {
+            pinchViewZoomEnabled = !!enabled;
+            try { localStorage.calendarPinchViewZoom = pinchViewZoomEnabled ? 'true' : 'false'; } catch (e) { }
+        }
+        (function initPinchViewZoom() {
+            try { pinchViewZoomEnabled = localStorage.calendarPinchViewZoom === 'true'; } catch (e) { }
+            document.addEventListener('touchstart', function (event) {
+                if (!pinchViewZoomEnabled || event.touches.length !== 2) return;
+                var t = event.touches;
+                pinchStartDistance = Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+                pinchTriggered = false;
+            }, { passive: true });
+            document.addEventListener('touchmove', function (event) {
+                if (!pinchViewZoomEnabled || !pinchStartDistance || event.touches.length !== 2 || pinchTriggered) return;
+                var t = event.touches, distance = Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+                if (distance > pinchStartDistance * 1.3 || distance < pinchStartDistance * .77) {
+                    event.preventDefault(); pinchTriggered = true;
+                    zoomCalendar(distance > pinchStartDistance ? 1 : -1);
+                }
+            }, { passive: false });
+            document.addEventListener('touchend', function (event) { if (event.touches.length < 2) { pinchStartDistance = 0; pinchTriggered = false; } }, { passive: true });
+            document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && document.body.classList.contains('needs-popup-open')) closeNeedsPopup(); });
+        })();
 
         function openDayViewFromModal() {
             if (currentDayDetailId) {
@@ -14963,9 +14633,9 @@ Eid Al-Adha 2026-05-27"></textarea>
             html += '      <div class="day-view-sub-title">📅 ' + gregStr + '</div>';
             html += '    </div>';
             html += '    <div class="day-view-nav-buttons">';
-            html += '      <button type="button" class="button" onclick="navigateDayView(-1)" title="' + (currentLang === 'ar' ? 'اليوم السابق' : 'Previous day') + '">‹ ' + (currentLang === 'ar' ? 'السابق' : 'Prev') + '</button>';
+            html += '      <button type="button" class="button" onclick="navigateDayView(-1)" title="اليوم السابق">‹ ' + (currentLang === 'ar' ? 'السابق' : 'Prev') + '</button>';
             html += '      <button type="button" class="button btn-primary-action" onclick="jumpDayViewToToday()">📍 ' + (currentLang === 'ar' ? 'اليوم' : 'Today') + '</button>';
-            html += '      <button type="button" class="button" onclick="navigateDayView(1)" title="' + (currentLang === 'ar' ? 'اليوم التالي' : 'Next day') + '">' + (currentLang === 'ar' ? 'التالي' : 'Next') + ' ›</button>';
+            html += '      <button type="button" class="button" onclick="navigateDayView(1)" title="اليوم التالي">' + (currentLang === 'ar' ? 'التالي' : 'Next') + ' ›</button>';
             html += '      <button type="button" class="button" onclick="switchCalendarView(\'week\')" style="margin-inline-start:6px;">🔙 ' + (currentLang === 'ar' ? 'الأسبوعي' : 'Week') + '</button>';
             html += '    </div>';
             html += '  </div>';
@@ -15041,7 +14711,7 @@ Eid Al-Adha 2026-05-27"></textarea>
                     html += '</div>';
                 });
 
-                html += '    <button type="button" class="hour-add-quick-btn">' + (currentLang === 'ar' ? '+ إضافة (' : '+ Add (') + hourStr + ')</button>';
+                html += '    <button type="button" class="hour-add-quick-btn">+ إضافة (' + hourStr + ')</button>';
                 html += '  </div>';
                 html += '</div>';
             }
@@ -15176,8 +14846,7 @@ Eid Al-Adha 2026-05-27"></textarea>
                         if (typeof Needs !== 'undefined' && Needs.forDate(currentDate).length) cls.push('has-needs');
 
                         var dateIso = year + '-' + (month + 1) + '-' + dayCounter;
-                        var noteCountLabel = currentLang === 'ar' ? dayNotes.length + ' ملاحظات' : dayNotes.length + ' notes';
-                        html += '<td class="' + cls.join(' ') + '" onclick="switchCalendarView(\'day\', new Date(' + year + ',' + month + ',' + dayCounter + '))" title="' + dateIso + ' (' + noteCountLabel + ')">' + dayCounter + '</td>';
+                        html += '<td class="' + cls.join(' ') + '" onclick="switchCalendarView(\'day\', new Date(' + year + ',' + month + ',' + dayCounter + '))" title="' + dateIso + ' (' + dayNotes.length + ' ملاحظات)">' + dayCounter + '</td>';
                         dayCounter++;
                     }
                 }
@@ -15208,10 +14877,10 @@ Eid Al-Adha 2026-05-27"></textarea>
             html += '    <span>⏳</span> <span>' + startYear + ' - ' + endYear + '</span>';
             html += '  </div>';
             html += '  <div style="display:flex; align-items:center; gap:6px;">';
-            html += '    <button type="button" class="button" onclick="navigateDecadeView(-16)">‹ ' + (currentLang === 'ar' ? 'السابق' : 'Previous') + '</button>';
-            html += '    <button type="button" class="button btn-primary-action" onclick="renderDecadeView(' + (Math.floor(currentYear / 10) * 10 - 2) + ')">📍 ' + (currentLang === 'ar' ? 'السنوات الحالية' : 'Current years') + '</button>';
-            html += '    <button type="button" class="button" onclick="navigateDecadeView(16)">' + (currentLang === 'ar' ? 'التالي' : 'Next') + ' ›</button>';
-            html += '    <button type="button" class="button" onclick="switchCalendarView(\'cosmic\')" style="margin-inline-start:6px; background:linear-gradient(135deg,#6366f1,#a855f7); color:#fff;">🌌 ' + (currentLang === 'ar' ? 'الكون' : 'Cosmic') + '</button>';
+            html += '    <button type="button" class="button" onclick="navigateDecadeView(-16)">‹ السابق</button>';
+            html += '    <button type="button" class="button btn-primary-action" onclick="renderDecadeView(' + (Math.floor(currentYear / 10) * 10 - 2) + ')">📍 السنوات الحالية</button>';
+            html += '    <button type="button" class="button" onclick="navigateDecadeView(16)">التالي ›</button>';
+            html += '    <button type="button" class="button" onclick="switchCalendarView(\'cosmic\')" style="margin-inline-start:6px; background:linear-gradient(135deg,#6366f1,#a855f7); color:#fff;">🌌 الكون</button>';
             html += '  </div>';
             html += '</div>';
 
@@ -15221,7 +14890,7 @@ Eid Al-Adha 2026-05-27"></textarea>
                 var isCurrent = (y === currentYear);
                 var startH = hijriForDate(new Date(y, 0, 1));
                 var endH = hijriForDate(new Date(y, 11, 31));
-                var hText = startH.year + ' - ' + endH.year + (currentLang === 'ar' ? ' هـ' : ' AH');
+                var hText = startH.year + ' - ' + endH.year + ' هـ';
 
                 html += '<div class="decade-year-card ' + (isCurrent ? 'is-current-year' : '') + '" onclick="switchCalendarView(\'year\'); renderYearView(' + y + ');">';
                 html += '  <div class="decade-year-num">' + y + '</div>';
@@ -15271,7 +14940,6 @@ Eid Al-Adha 2026-05-27"></textarea>
 
         function openUniversalImportModal() {
             closeSidebar();
-            applyStaticTranslations();
             var modal = document.getElementById('universal-import-modal');
             if (modal) modal.classList.add('open');
             switchImportTab('file');
@@ -15645,9 +15313,6 @@ Eid Al-Adha 2026-05-27"></textarea>
         window.onload = function () {
             document.documentElement.setAttribute('lang', currentLang);
             document.documentElement.setAttribute('dir', LANGS[currentLang].dir);
-            document.title = currentLang === 'ar' ? 'التقويم المستمر | Continuous Calendar' : 'Continuous Calendar';
-            var appTitleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-            if (appTitleMeta) appTitleMeta.content = currentLang === 'ar' ? 'التقويم المستمر' : 'Continuous Calendar';
             applyStaticTranslations();
 
             setTheme(getPreferredTheme());
@@ -19537,7 +19202,7 @@ var Needs = (function () {
         var english = currentLang === 'en';
         var text = function (id, ar, en) { var target = el(id); if (target) target.textContent = english ? en : ar; };
         text('needs-title', '🛒 الاحتياجات', '🛒 Needs');
-        text('needs-description', 'قائمة مشتركة للجميع · المواعيد تظهر في التقويم', window.CALENDAR_STANDALONE ? 'Saved on this device · Deadlines appear on the calendar' : 'Shared list · Deadlines appear on the calendar');
+        text('needs-description', 'قائمة مشتركة للجميع · المواعيد تظهر في التقويم', 'Shared list · Deadlines appear on the calendar');
         text('needs-go-today', '📍 الذهاب لليوم', '📍 Go to today');
         text('needs-refresh', '↻ تحديث', '↻ Refresh');
         text('needs-search-label', 'بحث', 'Search');
@@ -19552,7 +19217,7 @@ var Needs = (function () {
         text('needs-item-category-label', 'القسم', 'Section');
         text('needs-item-deadline-label', 'الموعد (اختياري)', 'Deadline (optional)');
         text('needs-clear-deadline', 'بدون موعد / مسح التاريخ', 'No deadline / Clear date');
-        text('needs-save', 'حفظ للجميع', window.CALENDAR_STANDALONE ? 'Save on this device' : 'Save for everyone');
+        text('needs-save', 'حفظ للجميع', 'Save for everyone');
         text('needs-cancel', 'إلغاء', 'Cancel');
         text('profile-avatar-help', 'أيقونة بأحرف اسمك الأولى', 'Avatar made from your initials');
         var shortcut = el('needs-shortcut');
@@ -19594,7 +19259,7 @@ var Needs = (function () {
         message(t('جارٍ التحديث…', 'Refreshing…'));
         return CalendarAPI.request('/api/needs').then(function (data) {
             if (!data.needs) throw new Error(data.error || t('حدّث ملفات الخادم أولاً.', 'Update the server files first.'));
-            receive(data.needs); render(); message(t('محدّث · مشترك مع الجميع', window.CALENDAR_STANDALONE ? 'Saved on this device' : 'Up to date · Shared with everyone'));
+            receive(data.needs); render(); message(t('محدّث · مشترك مع الجميع', 'Up to date · Shared with everyone'));
             refreshCalendar();
         }).catch(function (e) { message(e.message || t('تعذر الاتصال بالخادم. القائمة المحفوظة للقراءة فقط.', 'Server unavailable. The saved list is read-only.'), true); });
     }
@@ -19612,7 +19277,7 @@ var Needs = (function () {
         CalendarAPI.request('/api/needs/' + kind, { method: 'POST', body: payload }).then(function (data) {
             if (!data.success || !data.needs) throw new Error(data.error || t('لم يتم الحفظ.', 'Not saved.'));
             receive(data.needs); if (done) done(); render(); refreshCalendar();
-            message(t('تم الحفظ للجميع.', window.CALENDAR_STANDALONE ? 'Saved on this device.' : 'Saved for everyone.'));
+            message(t('تم الحفظ للجميع.', 'Saved for everyone.'));
         }).catch(function (e) {
             message((e.message || t('تعذر الاتصال بالخادم.', 'Server unavailable.')) + ' ' + t('لم يتم حفظ التغيير؛ بياناتك ما زالت في النموذج.', 'Change not saved; your form is still here.'), true);
         }).then(function () { busy = false; el('needs-save').disabled = false; el('needs-category-save').disabled = false; });

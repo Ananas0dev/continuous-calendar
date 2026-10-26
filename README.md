@@ -4,56 +4,30 @@
 
 This project began from Evan Wallace's [Continuous Calendar](https://madebyevan.com/calendar/): scroll through weeks, click a day, and write a note. It grew into a household calendar while keeping that direct interaction at its center.
 
-## Download and use now
-
-[Download the one-file calendar](https://github.com/Ananas0dev/continuous-calendar/releases/latest/download/continuous-calendar-local.html), save it, and open it in a browser. It needs no server, account, or installation. Notes and settings stay in that browser on that device; use the built-in JSON backup to move them.
-
-The source file is [client/continuous-calendar-local.html](client/continuous-calendar-local.html). A fresh copy opens in English, and the interface can be switched to Arabic from Settings.
-
-![Animated preview of the local weekly calendar, day planner, and on-device Needs list](screenshots/calendar-tour.gif)
+![Weekly calendar with synthetic demonstration notes](screenshots/calendar-week-notes.png)
 
 <details>
-<summary>More screenshots: English calendar views, local tools, Needs, and mobile layout</summary>
+<summary>More screenshots: daily, weekly, and yearly views with sample notes, plus settings</summary>
 
 **Arabic weekly view with sample notes**
 
 ![Arabic weekly calendar with synthetic notes](screenshots/calendar-arabic-week.png)
 
-**Full year view in English and the Classic light theme**
+**Yearly view with marked note days in the light theme**
 
-![Full yearly calendar in the Classic light theme](screenshots/calendar-year-light.png)
+![Yearly calendar in the classic light theme](screenshots/calendar-year-light.png)
 
-**English day details with a sample note and weekend controls**
+**Yearly overview with the day-note panel open**
 
-![Year view with the English day-details panel open](screenshots/calendar-year-notes.png)
+![Yearly calendar with a panel showing synthetic notes](screenshots/calendar-year-notes.png)
 
 **Daily planner with all-day and timed sample notes**
 
 ![Daily calendar with sample all-day and timed notes](screenshots/calendar-day.png)
 
-**On-device Needs with categories and deadlines**
-
-![On-device Needs page with synthetic sample items](screenshots/calendar-needs.png)
-
-**Needs on a phone-sized screen**
-
-![Mobile Needs page with synthetic sample items](screenshots/calendar-needs-mobile.png)
-
 **Language, theme, weekend, and calendar settings**
 
 ![Calendar settings panel](screenshots/calendar-settings.png)
-
-**Help and local backup instructions**
-
-![English help dialog describing local saves and backups](screenshots/calendar-help-english.png)
-
-**Recurring event editor**
-
-![Recurring event form in English](screenshots/calendar-recurring-english.png)
-
-**Import events window**
-
-![Import events dialog in English](screenshots/calendar-import-english.png)
 
 These captures use synthetic notes in an isolated local instance. See the [screenshot gallery](screenshots/README.md) for capture details.
 
@@ -74,14 +48,6 @@ Suggestions, corrections, alternative solutions, and any helpful notes are welco
 - Shared household needs with user-added categories, admin-managed category edits/removal, per-item deadlines, and shared calendar links.
 - A local 3D space explorer with Earth, solar-system, galaxy, and illustrative cosmic-web views.
 - Import/export helpers, including external spreadsheet and PDF libraries.
-
-## One-file local calendar
-
-Open the [one-file download](https://github.com/Ananas0dev/continuous-calendar/releases/latest/download/continuous-calendar-local.html) to use the calendar without installing Node.js, starting a server, or creating an account. A fresh copy opens in English; the language setting can be changed from Settings.
-
-Notes, recurring events, Needs, and preferences are saved in that browser on that device. The HTML file does not contain those entries. Use **Export backup** and **Import backup** in the menu to move them, or import the same JSON backup into the hosted calendar while signed in. The hosted app adds the imported notes, recurring events, and Needs to that account; special-day indicator changes remain subject to the server's admin permission.
-
-CSV, ICS, and pasted-text imports work locally. Spreadsheet and PDF imports use the hosted build's optional libraries. To regenerate the shareable file after editing the main client, run `node client/build-standalone.cjs` from the repository root.
 
 ## Run locally
 
@@ -108,7 +74,7 @@ Open <http://127.0.0.1:3000/> and sign in as `admin` using that password. The pa
 
 This is a recovered household application, prepared for public source review. It is intended for trusted local use. Read [security limitations](SECURITY.md) before hosting it. The public copy removes embedded admin credentials and shared-PIN access, uses random session tokens, and refuses to silently replace an unreadable database. Those changes have not been deployed onto the original server.
 
-[Self-hosting](docs/self-hosting.md) · [Architecture](docs/architecture.md) · [Data format](docs/data-format.md) · [Design goals](docs/design-goals.md) · [Roadmap](docs/roadmap.md) · [Work log](docs/work-log.md) · [Changes](CHANGELOG.md)
+[Self-hosting](docs/self-hosting.md) · [Architecture](docs/architecture.md) · [Data format](docs/data-format.md) · [Design goals](docs/design-goals.md) · [Roadmap](docs/roadmap.md) · [Changes](CHANGELOG.md)
 
 ## Origins and credits
 

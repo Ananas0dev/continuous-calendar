@@ -1,12 +1,5 @@
 # Changes
 
-## One-file calendar and English interface follow-up — 2026-10-22
-
-- Added a downloadable one-file calendar that saves notes, recurring events, Needs, and preferences in the current browser without an account or server.
-- Added JSON backup and restore so local data can move between devices or into the hosted calendar.
-- Completed English labels across the Help, setup, settings, recurrence, import, day-details, and year-view screens.
-- Replaced outdated mixed-language screenshots with current English captures and an updated animated preview.
-
 ## Calendar navigation and needs polish — 2026-10-06
 
 - Translated the Needs page controls consistently into Arabic or English, added a visible Go to Today action, and aligned its type sizes with the app text-size setting.
