@@ -1,0 +1,23 @@
+    <section id="calendar-needs-view" hidden aria-labelledby="needs-title">
+        <div class="needs-heading"><div><h2 id="needs-title">🛒 الاحتياجات / Needs</h2><p>قائمة مشتركة للجميع · المواعيد تظهر في التقويم / Shared list · Deadlines appear on the calendar</p></div>
+            <button type="button" class="button" onclick="Needs.refresh()">↻ تحديث / Refresh</button></div>
+        <div class="needs-filters"><label>بحث / Search <input type="search" id="needs-search" placeholder="ابحث عن عنصر / Find an item"></label>
+            <label>عرض / Show <select id="needs-filter"><option value="open">المطلوب / Outstanding</option><option value="done">المكتمل / Completed</option><option value="all">الكل / All</option></select></label>
+            <div id="needs-admin-tools" hidden><button type="button" class="button" id="needs-add-category">+ قسم جديد / New category</button></div></div>
+        <p id="needs-status" role="status" aria-live="polite"></p>
+        <form id="needs-category-form" class="needs-editor" hidden>
+            <h3>إدارة القسم / Category</h3>
+            <label>الاسم / Name <input id="needs-category-name" required maxlength="60"></label>
+            <label>English (اختياري / optional) <input id="needs-category-name-en" maxlength="60"></label>
+            <div><button type="submit" class="button btn-primary-action" id="needs-category-save">حفظ / Save</button><button type="button" class="button" onclick="document.getElementById('needs-category-form').hidden=true">إلغاء / Cancel</button></div>
+        </form>
+        <form id="needs-composer" class="needs-editor" hidden>
+            <h3 id="needs-form-heading">إضافة احتياج / Add a need</h3>
+            <label>العنصر / Item <input id="needs-item-title" required maxlength="240" autocomplete="off"></label>
+            <label>القسم / Category <select id="needs-item-category" required></select></label>
+            <label>الموعد (اختياري) / Deadline (optional) <input id="needs-item-deadline" type="date" min="1900-01-01" max="9999-12-31" placeholder="YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"></label>
+            <button type="button" class="button" onclick="document.getElementById('needs-item-deadline').value=''">بدون موعد / Clear deadline</button>
+            <div><button type="submit" class="button btn-primary-action" id="needs-save">حفظ للجميع / Save for everyone</button><button type="button" class="button" onclick="document.getElementById('needs-composer').hidden=true">إلغاء / Cancel</button></div>
+        </form>
+        <div id="needs-categories"></div>
+    </section>

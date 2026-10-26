@@ -1,0 +1,31 @@
+        [hidden] { display: none !important; }
+        #calendar-needs-view { width: calc(var(--extra-width) + var(--cell-width) * 7); max-width: 100%; margin: 12px auto; padding: 16px; box-sizing: border-box; font-size: calc(14px * var(--font-scale)); }
+        #calendar-needs-view h2, #calendar-needs-view h3 { margin: 0; }
+        .needs-heading, .needs-filters, .needs-category-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .needs-heading { justify-content: space-between; }
+        .needs-heading p, .needs-meta, .needs-empty { color: var(--color-text-muted); font-size: .85em; }
+        .needs-filters label, .needs-editor label { display: flex; flex-direction: column; gap: 5px; }
+        .needs-filters input, .needs-filters select, .needs-editor input, .needs-editor select { min-height: 42px; font: inherit; color: var(--color-text); background: var(--color-panel-bg); border: 1px solid var(--color-border); border-radius: 7px; padding: 6px 9px; box-sizing: border-box; max-width: 100%; }
+        .needs-category, .needs-editor { border: 1px solid var(--color-border); border-radius: 12px; padding: 14px; background: var(--color-panel-bg); margin-bottom: 14px; }
+        .needs-editor { display: flex; flex-wrap: wrap; gap: 12px; border-color: var(--color-primary); }
+        .needs-editor h3 { width: 100%; }
+        .needs-editor label { flex: 1 1 200px; }
+        .needs-category-heading h3 { margin-inline-end: auto !important; font-size: 1.1em; }
+        #calendar-needs-view .button { width: auto; min-height: 40px; font-size: .9em; }
+        #calendar-needs-view .button:disabled { opacity: .5; cursor: default; }
+        .needs-item { display: flex; align-items: flex-start; gap: 10px; border-top: 1px solid var(--color-border); padding: 12px 0; }
+        .needs-item-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .needs-item-info strong { display: block; margin-bottom: 6px; }
+        .needs-item-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+        .needs-check { font-size: 24px !important; min-width: 44px; }
+        .needs-deadline { margin-top: 6px; }
+        .is-overdue, .needs-error { color: #e57c52 !important; }
+        .is-done strong, .needs-calendar-link.is-done { text-decoration: line-through; opacity: .7; }
+        .needs-calendar-items { display: flex; flex-direction: column; gap: 3px; clear: both; }
+        .needs-calendar-link { display: block; width: 100%; text-align: start; white-space: normal; overflow-wrap: anywhere; padding: 5px; background: var(--color-panel-bg); color: var(--color-text); border: 1px solid var(--color-primary); border-radius: 5px; font: inherit; cursor: pointer; }
+        .mini-cal-table td.has-needs { box-shadow: inset 0 -3px #f59e0b; }
+        #needs-count { padding: 1px 5px; border-radius: 8px; background: var(--color-primary); color: #07101f; }
+        body.needs-view-open #pin-info-banner { display: none !important; }
+        body.needs-view-open #calendar-view-toolbar { position: relative; top: 0; }
+        .needs-deadline { white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+        @media (max-width: 600px) { #calendar-needs-view { padding: 8px; } .needs-item { flex-wrap: wrap; } .needs-item-actions { width: 100%; margin-inline-start: 54px; } .needs-calendar-link { font-size: 10px; } }

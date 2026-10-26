@@ -28,3 +28,13 @@ node_modules/
 Thumbs.db
 C.txt
 .venv/
+/*.html
+/deploy-update.ps1
+/scratch/
+/sw.js
+/manifest.json
+/server/install-update.sh
+/server/deploy.sh
+/server/nginx.conf
+/server/db.json
+/server/data/
