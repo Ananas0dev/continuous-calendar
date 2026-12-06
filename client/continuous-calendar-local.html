@@ -276,12 +276,12 @@
         /* --- Fixed Position Burger Menu Toggle Button --- */
         #sidebar-toggle-btn {
             position: fixed;
-            bottom: 18px;
-            inset-inline-start: 18px;
+            top: 48px;
+            inset-inline-start: 14px;
             z-index: 10002;
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
             background: var(--color-panel-bg);
             color: var(--color-text);
             border: 1px solid var(--color-panel-border);
@@ -310,11 +310,11 @@
         /* --- Side Navigation Dock (Spacious & Organized) --- */
         #side-dock {
             position: fixed;
-            bottom: 70px;
-            inset-inline-start: 18px;
+            top: 96px;
+            inset-inline-start: 14px;
             width: 290px;
             max-width: 92vw;
-            max-height: calc(100vh - 130px);
+            max-height: calc(100vh - 114px);
             overflow-y: auto;
             background: var(--color-panel-bg);
             color: var(--color-text);
@@ -4480,46 +4480,6 @@
                 <div id="weekday-slider-track"></div>
             </div>
             <div id="calendar-context-label" aria-live="polite"></div>
-        </div>
-    </div>
-
-    <!-- Unified Calendar View & Zoom Toolbar -->
-    <div id="calendar-view-toolbar">
-        <div class="view-controls-left">
-            <div class="view-segmented-control" id="view-mode-selector">
-                <button type="button" class="view-btn" data-view="day" onclick="switchCalendarView('day')" data-i18n-title="viewDayTitle" title="عرض الساعات وملاحظات اليوم">
-                    <span data-i18n="viewDay">📅 يومي</span>
-                </button>
-                <button type="button" class="view-btn active" data-view="week" onclick="switchCalendarView('week')" data-i18n-title="viewWeekTitle" title="التقويم الأسبوعي المستمر">
-                    <span data-i18n="viewWeek">🗓️ أسبوعي</span>
-                </button>
-                <button type="button" class="view-btn" data-view="year" onclick="switchCalendarView('year')" data-i18n-title="viewMonthsTitle" title="عرض أشهر السنة">
-                    <span data-i18n="viewMonths">📆 الأشهر</span>
-                </button>
-                <button type="button" class="view-btn" data-view="decade" onclick="switchCalendarView('decade')" data-i18n-title="viewYearTitle" title="عرض السنوات">
-                    <span data-i18n="viewYear">⏳ سنة</span>
-                </button>
-                <button type="button" class="view-btn cosmic-btn" data-view="cosmic" onclick="switchCalendarView('cosmic')" data-i18n-title="viewCosmicTitle" title="رحلة كونية - أقصى تصغير ممكن!">
-                    <span data-i18n="viewCosmic">🌌 الكون</span>
-                </button>
-            </div>
-            <button type="button" class="button toolbar-today" onclick="goToTodayFromToolbar()" data-i18n="scrollToday">📍 Go to Today</button>
-        </div>
-
-        <div class="view-controls-right">
-            <div class="zoom-controls-group">
-                <button type="button" class="zoom-btn" onclick="zoomCalendar(-1)" title="تصغير الرؤية (Zoom Out)">−</button>
-                <span class="zoom-level-badge" id="zoom-level-display">أسبوعي</span>
-                <button type="button" class="zoom-btn" onclick="zoomCalendar(1)" title="تكبير الرؤية (Zoom In)">+</button>
-            </div>
-
-            <button type="button" class="button" onclick="openUniversalImportModal()" style="font-size:calc(11px * var(--font-scale, 1)); padding:4px 10px; display:inline-flex; align-items:center; gap:4px; font-weight:700;" title="استيراد المناسبات والأيام الخاصة من ملف (CSV, Excel, PDF, صور)">
-                <span>📥</span> <span>استيراد مناسبات</span>
-            </button>
-
-            <button type="button" class="button" onclick="openWeekStartModal()" style="font-size:calc(11px * var(--font-scale, 1)); padding:4px 8px; display:inline-flex; align-items:center; gap:3px;" title="تحديد بداية الأسبوع">
-                <span>🎯</span> <span id="week-start-pill-text">البداية: السبت</span>
-            </button>
         </div>
     </div>
 
