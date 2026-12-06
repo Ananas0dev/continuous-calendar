@@ -276,12 +276,12 @@
         /* --- Fixed Position Burger Menu Toggle Button --- */
         #sidebar-toggle-btn {
             position: fixed;
-            top: 14px;
-            inset-inline-start: 14px;
+            bottom: 18px;
+            inset-inline-start: 18px;
             z-index: 10002;
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
             background: var(--color-panel-bg);
             color: var(--color-text);
             border: 1px solid var(--color-panel-border);
@@ -310,11 +310,11 @@
         /* --- Side Navigation Dock (Spacious & Organized) --- */
         #side-dock {
             position: fixed;
-            top: 62px;
-            inset-inline-start: 14px;
+            bottom: 70px;
+            inset-inline-start: 18px;
             width: 290px;
             max-width: 92vw;
-            max-height: calc(100vh - 80px);
+            max-height: calc(100vh - 130px);
             overflow-y: auto;
             background: var(--color-panel-bg);
             color: var(--color-text);
@@ -1315,17 +1315,21 @@
 
         #pin-info-banner {
             position: fixed;
-            top: 46px;
+            top: auto;
+            bottom: 18px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 9990;
+            max-width: min(92vw, 720px);
             background: var(--color-panel-bg);
             border: 1px solid rgba(234, 179, 8, 0.6);
-            border-radius: 30px;
-            padding: 6px 18px;
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+            border-radius: 16px;
+            padding: 8px 16px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
             display: flex;
             align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
             gap: 10px;
             font-size: calc(12px * var(--font-scale));
             color: var(--color-text);
@@ -2639,7 +2643,7 @@
                 min-width: 100vw;
             }
 
-            /* Sleek Floating Bottom-Middle Oval Menu Button */
+            /* Sleek Floating Bottom-Middle Oval Menu Button (44px+ touch target) */
             #sidebar-toggle-btn {
                 position: fixed !important;
                 top: auto !important;
@@ -2647,18 +2651,24 @@
                 left: 50% !important;
                 right: auto !important;
                 transform: translateX(-50%) !important;
-                width: 58px !important;
-                height: 28px !important;
-                border-radius: 20px !important;
-                background: color-mix(in srgb, var(--color-primary) 85%, #000) !important;
+                width: 64px !important;
+                height: 42px !important;
+                border-radius: 22px !important;
+                background: color-mix(in srgb, var(--color-primary) 88%, #000) !important;
                 color: #ffffff !important;
                 border: 1px solid rgba(255, 255, 255, 0.3) !important;
                 box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 12px rgba(56, 189, 248, 0.35) !important;
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
-                font-size:calc(15px * var(--font-scale, 1)) !important;
+                font-size: calc(18px * var(--font-scale, 1)) !important;
                 z-index: 10005 !important;
+            }
+
+            #pin-info-banner {
+                bottom: 66px !important;
+                padding: 8px 12px !important;
+                font-size: calc(11.5px * var(--font-scale, 1)) !important;
             }
 
             #sidebar-toggle-btn.active {
@@ -3555,12 +3565,14 @@
         #calendar-year-view::-webkit-scrollbar-track, #calendar-decade-view::-webkit-scrollbar-track { background: transparent; }
         #calendar-year-view::-webkit-scrollbar-thumb, #calendar-decade-view::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-primary) 45%, var(--color-border)); border-radius: 8px; }
         #calendar-year-view .year-view-header, #calendar-decade-view .decade-header { position: sticky; top: 0; z-index: 5; }
-        #calendar-year-view .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+        #calendar-year-view .year-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+        @media (max-width: 900px) { #calendar-year-view .year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 580px) { #calendar-year-view .year-grid { grid-template-columns: 1fr; } }
         #calendar-decade-view .decade-grid { display: flex; flex-direction: column; gap: 10px; }
         #calendar-year-view .year-month-card, #calendar-decade-view .decade-year-card { scroll-margin-top: 90px; }
-        .year-period { padding-block: 8px 22px; margin-block-end: 18px; border-bottom: 2px solid var(--color-border); }
-        .year-period:last-child { border-bottom: 0; }
-        .year-period-heading { margin: 0 0 14px; padding: 0 0 8px; border-bottom: 1px solid var(--color-border); color: var(--color-primary); font-size: calc(19px * var(--font-scale, 1)); }
+        .year-period { padding: 16px; margin-block-end: 28px; background: color-mix(in srgb, var(--color-surface) 45%, transparent); border: 1px solid var(--color-panel-border); border-radius: 16px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16); }
+        .year-period:last-child { margin-block-end: 12px; }
+        .year-period-heading { margin: 0 0 16px; padding: 10px 14px; border-inline-start: 4px solid var(--color-primary); border-radius: 10px; background: color-mix(in srgb, var(--color-primary) 14%, var(--color-panel-bg)); color: var(--color-primary); font-size: calc(21px * var(--font-scale, 1)); font-weight: 900; letter-spacing: 0.02em; display: flex; align-items: center; justify-content: space-between; }
         .year-view-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
         #weekday-slider-bar.context-mode .slider-spacer, #weekday-slider-bar.context-mode #weekday-slider-track-wrap { display: none; }
         #weekday-slider-bar.context-mode #weekday-slider-inner { width: 100%; justify-content: center; }
@@ -3630,31 +3642,42 @@
         }
 
         .mini-cal-table {
-            width: 100%;
-            border-collapse: collapse;
+            width: 100% !important;
+            border-collapse: separate !important;
+            border-spacing: 2px !important;
             text-align: center;
             table-layout: fixed;
-            font-size: calc(11px * var(--font-scale, 1));
+            font-size: calc(11.5px * var(--font-scale, 1));
         }
 
         .mini-cal-table th {
             color: var(--color-text-muted);
             font-weight: 700;
-            padding: 4px 0;
-            font-size:calc(10px * var(--font-scale, 1));
+            padding: 3px 0 !important;
+            height: 22px !important;
+            min-height: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            font-size: calc(10px * var(--font-scale, 1));
         }
 
         .mini-cal-table td {
-            width: 14.28%;
-            height: 28px;
-            padding: 0;
-            vertical-align: middle;
-            text-align: center;
-            border: none;
-            border-radius: 6px;
+            width: 14.28% !important;
+            min-width: 0 !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            max-height: none !important;
+            aspect-ratio: 1 / 1;
+            padding: 0 !important;
+            vertical-align: middle !important;
+            text-align: center !important;
+            border: none !important;
+            background: transparent;
+            border-radius: 8px;
             cursor: pointer;
             position: relative;
             font-weight: 600;
+            line-height: 36px;
             transition: background 0.12s ease;
         }
 
@@ -4005,12 +4028,18 @@
         /* Responsive Tweaks */
         @media (max-width: 768px) {
             #calendar-view-toolbar {
-                top: 40px;
-                padding: 4px 8px;
+                top: 36px;
+                padding: 6px 8px;
+                border-radius: 0 0 10px 10px;
             }
-            .view-btn {
-                padding: 4px 8px;
-                font-size:calc(10.5px * var(--font-scale, 1));
+            #calendar-view-toolbar .view-btn {
+                padding: 6px 10px;
+                min-height: 36px;
+                font-size: calc(11.5px * var(--font-scale, 1));
+            }
+            #calendar-view-toolbar .toolbar-today {
+                min-height: 36px;
+                padding: 6px 10px;
             }
             .zoom-level-badge {
                 display: none;
@@ -4036,10 +4065,11 @@
             width: calc(var(--extra-width) + var(--cell-width) * 7);
             max-width: 100%; margin-inline: auto; box-sizing: border-box;
         }
-        #calendar-view-toolbar { background: var(--color-panel-bg); box-shadow: none; backdrop-filter: none; border: 1px solid var(--color-border); border-radius: 8px; z-index: 100; transition: none; }
-        #calendar-view-toolbar button, #calendar-view-toolbar .zoom-level-badge { font-size: calc(12px * var(--font-scale)) !important; }
-        .view-segmented-control { border-radius: 8px; flex-wrap: wrap; box-shadow: none; }
-        .view-btn { border-radius: 5px; padding: .45em .65em; }
+        #calendar-view-toolbar { background: var(--color-panel-bg); box-shadow: none; backdrop-filter: none; border: 1px solid var(--color-border); border-radius: 8px; z-index: 9970; transition: none; }
+        #calendar-view-toolbar button, #calendar-view-toolbar .zoom-level-badge { font-size: calc(12px * var(--font-scale)); }
+        .view-segmented-control { border-radius: 10px; flex-wrap: nowrap; box-shadow: none; align-items: center; }
+        .view-btn { border-radius: 7px; padding: 6px 12px; min-height: 34px; }
+        #calendar-view-toolbar .toolbar-today { min-height: 36px; padding: 6px 12px; border-radius: 10px; }
         .mini-cal-table th { font-size: calc(11px * var(--font-scale)); white-space: nowrap; }
         .note-time-select-row { flex-wrap: wrap; gap: 8px; }
         #day-modal-time-range small { display: block; font-size:calc(11px * var(--font-scale, 1)); }
@@ -4393,6 +4423,10 @@
         #needs-count { padding: 1px 5px; border-radius: 8px; background: var(--color-primary); color: #07101f; }
         body.needs-view-open #pin-info-banner { display: none !important; }
         body.needs-view-open #calendar-view-toolbar { position: relative; top: 0; }
+        .needs-completed-section { margin-top: 18px; padding-top: 12px; border-top: 2px dashed var(--color-border); opacity: 0.92; }
+        .needs-completed-section .needs-category-heading h3 { color: var(--color-text-muted); }
+        .needs-pin-btn.is-pinned { border-color: #f59e0b !important; color: #f59e0b !important; background: rgba(245, 158, 11, 0.12) !important; }
+        .needs-expiry-badge { font-size: calc(10.5px * var(--font-scale, 1)); color: var(--color-text-muted); }
         .needs-deadline { white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
         body.needs-popup-open::before { content: ''; position: fixed; inset: 0; z-index: 19990; background: rgba(0,0,0,.58); }
         body.needs-popup-open #calendar-needs-view { display: block; position: fixed; z-index: 20000; inset: 5vh 5vw; width: auto; max-width: 900px; margin: auto; padding: 18px; overflow: auto; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-panel-bg); box-shadow: 0 18px 60px #0008; }
@@ -4431,14 +4465,14 @@
     <!-- Precision Days Slider Fixed Above Day Columns -->
     <div id="weekday-slider-bar">
         <div id="weekday-slider-inner">
-            <div class="slider-spacer" data-i18n="monthColHeader">
-                <span id="slider-spacer-title">الشهر / Month</span>
+            <div class="slider-spacer">
+                <span id="slider-spacer-title" data-i18n="monthColHeader">الشهر</span>
                 <div class="slider-controls-wrap" style="display:inline-flex; align-items:center; gap:4px; margin-inline-start:8px;">
-                    <button type="button" class="slider-shift-btn" onclick="shiftWeekStart(-1)" title="تقديم بداية الأسبوع يوماً">‹</button>
-                    <button type="button" class="slider-lock-pill is-locked" id="slider-lock-toggle-btn" onclick="toggleSliderLock()" title="انقر للتبديل بين التثبيت 🔒 والسحب التفاعلي 🔓">
-                        <span id="slider-lock-icon">🔒</span> <span id="slider-lock-text">مثبت</span>
+                    <button type="button" class="slider-shift-btn" onclick="shiftWeekStart(-1)" data-i18n-title="sliderShiftPrevTitle" title="تقديم بداية الأسبوع يوماً">‹</button>
+                    <button type="button" class="slider-lock-pill is-locked" id="slider-lock-toggle-btn" onclick="toggleSliderLock()" data-i18n-title="sliderLockTitle" title="انقر للتبديل بين التثبيت 🔒 والسحب التفاعلي 🔓">
+                        <span id="slider-lock-icon">🔒</span> <span id="slider-lock-text" data-i18n="sliderLockedText">مثبت</span>
                     </button>
-                    <button type="button" class="slider-shift-btn" onclick="shiftWeekStart(1)" title="تأخير بداية الأسبوع يوماً">›</button>
+                    <button type="button" class="slider-shift-btn" onclick="shiftWeekStart(1)" data-i18n-title="sliderShiftNextTitle" title="تأخير بداية الأسبوع يوماً">›</button>
                 </div>
             </div>
             <div id="weekday-slider-track-wrap" data-i18n-title="sliderTrackTitle"
@@ -4453,19 +4487,19 @@
     <div id="calendar-view-toolbar">
         <div class="view-controls-left">
             <div class="view-segmented-control" id="view-mode-selector">
-                <button type="button" class="view-btn" data-view="day" onclick="switchCalendarView('day')" title="عرض الساعات وملاحظات اليوم">
+                <button type="button" class="view-btn" data-view="day" onclick="switchCalendarView('day')" data-i18n-title="viewDayTitle" title="عرض الساعات وملاحظات اليوم">
                     <span data-i18n="viewDay">📅 يومي</span>
                 </button>
-                <button type="button" class="view-btn active" data-view="week" onclick="switchCalendarView('week')" title="التقويم الأسبوعي المستمر">
+                <button type="button" class="view-btn active" data-view="week" onclick="switchCalendarView('week')" data-i18n-title="viewWeekTitle" title="التقويم الأسبوعي المستمر">
                     <span data-i18n="viewWeek">🗓️ أسبوعي</span>
                 </button>
-                <button type="button" class="view-btn" data-view="year" onclick="switchCalendarView('year')" title="عرض أشهر السنة">
+                <button type="button" class="view-btn" data-view="year" onclick="switchCalendarView('year')" data-i18n-title="viewMonthsTitle" title="عرض أشهر السنة">
                     <span data-i18n="viewMonths">📆 الأشهر</span>
                 </button>
-                <button type="button" class="view-btn" data-view="decade" onclick="switchCalendarView('decade')" title="عرض السنوات">
+                <button type="button" class="view-btn" data-view="decade" onclick="switchCalendarView('decade')" data-i18n-title="viewYearTitle" title="عرض السنوات">
                     <span data-i18n="viewYear">⏳ سنة</span>
                 </button>
-                <button type="button" class="view-btn cosmic-btn" data-view="cosmic" onclick="switchCalendarView('cosmic')" title="رحلة كونية - أقصى تصغير ممكن!">
+                <button type="button" class="view-btn cosmic-btn" data-view="cosmic" onclick="switchCalendarView('cosmic')" data-i18n-title="viewCosmicTitle" title="رحلة كونية - أقصى تصغير ممكن!">
                     <span data-i18n="viewCosmic">🌌 الكون</span>
                 </button>
             </div>
@@ -4574,11 +4608,12 @@
             <div class="dock-section-card">
                 <button class="button btn-primary-action" id="side-today-btn" onclick="smoothScrollToToday()"
                     data-i18n="scrollToday">📍 الذهاب لليوم</button>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:4px 0;">
-                    <button class="button" onclick="closeSidebar(); switchCalendarView('day')" style="font-size:calc(13px * var(--font-scale, 1)); padding:4px;" data-i18n="viewDay">📅 Day (24h)</button>
-                    <button class="button" onclick="closeSidebar(); switchCalendarView('week')" style="font-size:calc(13px * var(--font-scale, 1)); padding:4px;" data-i18n="viewWeek">🗓️ Week</button>
-                    <button class="button" onclick="closeSidebar(); switchCalendarView('year')" style="font-size:calc(13px * var(--font-scale, 1)); padding:4px;" data-i18n="viewMonths">📆 Months</button>
-                    <button class="button" onclick="closeSidebar(); switchCalendarView('cosmic')" style="font-size:calc(13px * var(--font-scale, 1)); padding:4px; background:linear-gradient(135deg,#6366f1,#ec4899); color:#fff;" data-i18n="viewCosmic">🌌 Cosmic</button>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0;">
+                    <button type="button" class="button" onclick="closeSidebar(); switchCalendarView('day')" style="min-height:36px; padding:6px 8px;" data-i18n="viewDay">📅 Day (24h)</button>
+                    <button type="button" class="button" onclick="closeSidebar(); switchCalendarView('week')" style="min-height:36px; padding:6px 8px;" data-i18n="viewWeek">🗓️ Week</button>
+                    <button type="button" class="button" onclick="closeSidebar(); switchCalendarView('year')" style="min-height:36px; padding:6px 8px;" data-i18n="viewMonths">📆 Months</button>
+                    <button type="button" class="button" onclick="closeSidebar(); switchCalendarView('decade')" style="min-height:36px; padding:6px 8px;" data-i18n="viewYear">⏳ Year</button>
+                    <button type="button" class="button" onclick="closeSidebar(); switchCalendarView('cosmic')" style="grid-column:1 / -1; min-height:36px; padding:6px 8px; background:linear-gradient(135deg,#6366f1,#ec4899); color:#fff;" data-i18n="viewCosmic">🌌 Cosmic</button>
                 </div>
                 <button type="button" class="button" id="needs-shortcut" onclick="closeSidebar(); openNeedsPopup()"><span data-i18n="needsTitle">🛒 Needs</span> <span id="needs-count">0</span></button>
                 <button class="button" id="side-jump-btn" onclick="openJumpNavigatorModal()"
@@ -4600,8 +4635,8 @@
             <!-- 3. Tools, Filter & Settings -->
             <div class="dock-section-card">
                 <div class="dock-zoom-row">
-                    <button class="button" onclick="adjustTextSize(-1)" title="Text Smaller">A−</button>
-                    <button class="button" onclick="adjustTextSize(1)" title="Text Larger">A+</button>
+                    <button type="button" class="button" onclick="adjustTextSize(-1)" data-i18n-title="textSmallerTitle" title="Text Smaller">A−</button>
+                    <button type="button" class="button" onclick="adjustTextSize(1)" data-i18n-title="textLargerTitle" title="Text Larger">A+</button>
                 </div>
                 <button class="button" onclick="toggleKeyBox()" id="keybox-toggle-btn" data-i18n="keyBox">📋 الأيام
                     الخاصة
@@ -5587,7 +5622,17 @@
                 </div>
 
                 <div class="settings-row">
-                    <label>أول يوم في الأسبوع (بداية الأسبوع)</label>
+                    <label data-i18n="labelLayoutDir">اتجاه الواجهة والمحاذاة</label>
+                    <select id="layout-dir-select" onchange="changeLayoutDirMode(this.value)">
+                        <option value="auto" data-i18n="dirAuto">تلقائي حسب اللغة</option>
+                        <option value="calendar" data-i18n="dirAutoCal">تلقائي حسب التقويم (هجري يمين / ميلادي يسار)</option>
+                        <option value="rtl" data-i18n="dirRtl">من اليمين إلى اليسار (RTL)</option>
+                        <option value="ltr" data-i18n="dirLtr">من اليسار إلى اليمين (LTR)</option>
+                    </select>
+                </div>
+
+                <div class="settings-row">
+                    <label data-i18n="labelWeekStart">أول يوم في الأسبوع (بداية الأسبوع)</label>
                     <select id="settings-week-start-select" onchange="setWeekStartDay(parseInt(this.value, 10)); updateSliderLockUI();">
                         <option value="6">السبت (Saturday)</option>
                         <option value="0">الأحد (Sunday)</option>
@@ -5600,10 +5645,10 @@
                 </div>
 
                 <div class="settings-row">
-                    <label>نمط شريط الأيام العلوي</label>
+                    <label data-i18n="labelSliderMode">نمط شريط الأيام العلوي</label>
                     <select id="settings-slider-mode-select" onchange="isSliderPinned = (this.value === 'pinned'); localStorage.isSliderPinned = isSliderPinned ? 'true' : 'false'; updateSliderLockUI();">
-                        <option value="pinned">🔒 مثبت ومحمي من السحب بالخطأ (موصى به)</option>
-                        <option value="sliding">🔓 تفاعلي (سحب حر بالماوس أو اللمس)</option>
+                        <option value="pinned" data-i18n="sliderPinned">🔒 مثبت ومحمي من السحب بالخطأ (موصى به)</option>
+                        <option value="sliding" data-i18n="sliderSliding">🔓 تفاعلي (سحب حر بالماوس أو اللمس)</option>
                     </select>
                 </div>
 
@@ -6221,12 +6266,27 @@ Eid Al-Adha 2026-05-27"></textarea>
 
         var LANGS = {
             ar: {
+                name: 'العربية',
                 dir: 'rtl',
+                eraHijri: 'هـ',
+                eraGregorian: 'م',
                 weekdayShort: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
                 weekdayLong: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
                 monthsShort: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
                 hijriMonths: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', "ذو القعدة", 'ذو الحجة'],
                 strings: {
+                    labelLayoutDir: 'اتجاه الواجهة والمحاذاة', dirAuto: 'تلقائي حسب اللغة', dirAutoCal: 'تلقائي حسب التقويم (هجري يمين / ميلادي يسار)', dirRtl: 'من اليمين إلى اليسار (RTL)', dirLtr: 'من اليسار إلى اليمين (LTR)',
+                    labelWeekStart: 'أول يوم في الأسبوع (بداية الأسبوع)', labelSliderMode: 'نمط شريط الأيام العلوي',
+                    sliderPinned: '🔒 مثبت ومحمي من السحب بالخطأ (موصى به)', sliderSliding: '🔓 تفاعلي (سحب حر بالماوس أو اللمس)',
+                    sliderShiftPrevTitle: 'تقديم بداية الأسبوع يوماً', sliderShiftNextTitle: 'تأخير بداية الأسبوع يوماً',
+                    sliderLockTitle: 'انقر للتبديل بين التثبيت 🔒 والسحب التفاعلي 🔓', sliderLockedText: 'مثبت',
+                    viewDayTitle: 'عرض الساعات وملاحظات اليوم', viewWeekTitle: 'التقويم الأسبوعي المستمر', viewMonthsTitle: 'عرض أشهر السنة', viewYearTitle: 'عرض السنوات', viewCosmicTitle: 'رحلة كونية - أقصى تصغير ممكن!',
+                    textSmallerTitle: 'تصغير النص', textLargerTitle: 'تكبير النص', importFileShort: 'استيراد ملف',
+                    needsDescription: 'قائمة مشتركة للجميع · المواعيد تظهر في التقويم', needsRefresh: '↻ تحديث', needsSearch: 'بحث', needsSearchPlaceholder: 'ابحث عن عنصر', needsShow: 'عرض',
+                    needsFilterOpen: 'المطلوب', needsFilterDone: 'المكتمل', needsFilterAll: 'الكل', needsNewSection: '+ قسم جديد',
+                    needsAddSection: 'إضافة قسم', needsEditSection: 'تعديل القسم', needsSectionNameAr: 'اسم القسم بالعربية', needsSectionNameEn: 'اسم القسم بالإنجليزية (اختياري)',
+                    needsSave: 'حفظ', needsCancel: 'إلغاء', needsItem: 'العنصر', needsSection: 'القسم', needsDeadline: 'الموعد (اختياري)', needsClearDeadline: 'بدون موعد / مسح التاريخ', needsSaveAll: 'حفظ للجميع',
+                    profileAvatarHelp: 'أيقونة بأحرف اسمك الأولى',
                     appTitle: 'التقويم المستمر', needsTitle: '🛒 الاحتياجات', zoomGestures: 'التكبير والتصغير بإصبعين', zoomGesturesHelp: 'تغيير العرض عند تجاوز حد الإيماءة', viewMonths: '📆 الأشهر', viewYears: '⏳ السنوات', viewDay: '📅 يومي (24 س)', viewWeek: '🗓️ أسبوعي', viewYear: '⏳ سنة', viewCosmic: '🌌 الكون',
                     cosmicExplorer: 'مستكشف الفضاء', cosmicBackCalendar: 'العودة إلى التقويم', cosmicScale: 'المقياس', cosmicEarth: 'الأرض', cosmicSolar: 'النظام الشمسي', cosmicGalaxy: 'المجرة', cosmicUniverse: 'النسيج الكوني', cosmicModelTag: 'نموذج توضيحي ثلاثي الأبعاد', cosmicPause: 'إيقاف الحركة', cosmicPlay: 'تشغيل الحركة', cosmicReset: 'إعادة العرض', cosmicZoomIn: 'تكبير', cosmicZoomOut: 'تصغير', cosmicRetry: 'إعادة المحاولة',
                     smartImport: '📥 استيراد ملف مناسبات ذكي', weekStartControl: '🎯 ضبط بداية الأسبوع وقفل الشريط', avatarPreviewTitle: 'معاينة الأيقونة',
@@ -6362,12 +6422,27 @@ Eid Al-Adha 2026-05-27"></textarea>
                 }
             },
             en: {
+                name: 'English',
                 dir: 'ltr',
+                eraHijri: 'AH',
+                eraGregorian: 'AD',
                 weekdayShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
                 weekdayLong: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
                 monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
                 hijriMonths: ['Muharram', 'Safar', "Rabi' I", "Rabi' II", 'Jumada I', 'Jumada II', 'Rajab', "Sha'ban", 'Ramadan', 'Shawwal', "Dhu al-Qi'dah", 'Dhu al-Hijjah'],
                 strings: {
+                    labelLayoutDir: 'Layout Direction & Alignment', dirAuto: 'Auto (Follow Language)', dirAutoCal: 'Auto (Follow Calendar: Hijri RTL / Gregorian LTR)', dirRtl: 'Right-to-Left (RTL)', dirLtr: 'Left-to-Right (LTR)',
+                    labelWeekStart: 'First Day of Week', labelSliderMode: 'Top Weekday Bar Mode',
+                    sliderPinned: '🔒 Locked against accidental drag (Recommended)', sliderSliding: '🔓 Interactive (Free mouse/touch drag)',
+                    sliderShiftPrevTitle: 'Shift week start earlier', sliderShiftNextTitle: 'Shift week start later',
+                    sliderLockTitle: 'Click to toggle locked 🔒 vs interactive 🔓', sliderLockedText: 'Locked',
+                    viewDayTitle: 'Hourly day planner & notes', viewWeekTitle: 'Continuous weekly calendar', viewMonthsTitle: 'Year months overview', viewYearTitle: 'Multi-year overview', viewCosmicTitle: 'Cosmic explorer view',
+                    textSmallerTitle: 'Smaller text', textLargerTitle: 'Larger text', importFileShort: 'Import file',
+                    needsDescription: 'Shared list · Deadlines appear on the calendar', needsRefresh: '↻ Refresh', needsSearch: 'Search', needsSearchPlaceholder: 'Find an item', needsShow: 'Show',
+                    needsFilterOpen: 'Outstanding', needsFilterDone: 'Completed', needsFilterAll: 'All', needsNewSection: '+ New section',
+                    needsAddSection: 'Add section', needsEditSection: 'Edit section', needsSectionNameAr: 'Section name in Arabic', needsSectionNameEn: 'English section name (optional)',
+                    needsSave: 'Save', needsCancel: 'Cancel', needsItem: 'Item', needsSection: 'Section', needsDeadline: 'Deadline (optional)', needsClearDeadline: 'No deadline / Clear date', needsSaveAll: 'Save for everyone',
+                    profileAvatarHelp: 'Avatar made from your initials',
                     appTitle: 'Continuous Calendar', needsTitle: '🛒 Needs', zoomGestures: 'Pinch to change calendar view', zoomGesturesHelp: 'Change views after a deliberate pinch', viewMonths: '📆 Months', viewYears: '⏳ Years', viewDay: '📅 Day (24h)', viewWeek: '🗓️ Week', viewYear: '⏳ Year', viewCosmic: '🌌 Universe',
                     cosmicExplorer: 'Space Explorer', cosmicBackCalendar: 'Back to Calendar', cosmicScale: 'Scale', cosmicEarth: 'Earth', cosmicSolar: 'Solar system', cosmicGalaxy: 'Galaxy', cosmicUniverse: 'Cosmic web', cosmicModelTag: 'Illustrative 3D model', cosmicPause: 'Pause motion', cosmicPlay: 'Play motion', cosmicReset: 'Reset view', cosmicZoomIn: 'Zoom in', cosmicZoomOut: 'Zoom out', cosmicRetry: 'Try again',
                     smartImport: '📥 Import events file', weekStartControl: '🎯 Set week start and lock the slider', avatarPreviewTitle: 'Avatar preview',
@@ -6507,7 +6582,7 @@ Eid Al-Adha 2026-05-27"></textarea>
 
         function getPreferredLang() {
             try {
-                if (localStorage.calendarLang === 'en' || localStorage.calendarLang === 'ar') return localStorage.calendarLang;
+                if (localStorage.calendarLang && LANGS[localStorage.calendarLang]) return localStorage.calendarLang;
             }
             catch (e) { }
             return 'ar';
@@ -6515,6 +6590,61 @@ Eid Al-Adha 2026-05-27"></textarea>
 
         var currentLang = getPreferredLang();
         var noteDisplayLang = localStorage.calendarNoteDisplayLang || 'auto';
+        var layoutDirMode = (function () {
+            try {
+                var saved = localStorage.calendarLayoutDir;
+                if (saved === 'auto' || saved === 'calendar' || saved === 'rtl' || saved === 'ltr') return saved;
+            } catch (e) { }
+            return 'auto';
+        })();
+
+        function resolveEffectiveDir() {
+            if (layoutDirMode === 'rtl' || layoutDirMode === 'ltr') return layoutDirMode;
+            if (layoutDirMode === 'calendar') {
+                var focus = (typeof calendarFocus !== 'undefined' && calendarFocus) || (localStorage.calendarFocus || 'hijri');
+                return focus === 'hijri' ? 'rtl' : 'ltr';
+            }
+            return (LANGS[currentLang] && LANGS[currentLang].dir) || 'rtl';
+        }
+
+        function applyLayoutDirection() {
+            var dir = resolveEffectiveDir();
+            document.documentElement.setAttribute('dir', dir);
+            document.documentElement.setAttribute('data-dir-mode', layoutDirMode);
+            var sel = document.getElementById('layout-dir-select');
+            if (sel) sel.value = layoutDirMode;
+            return dir;
+        }
+
+        function changeLayoutDirMode(val) {
+            if (val !== 'auto' && val !== 'calendar' && val !== 'rtl' && val !== 'ltr') return;
+            layoutDirMode = val;
+            try { localStorage.calendarLayoutDir = val; } catch (e) { }
+            applyLayoutDirection();
+            if (typeof renderWeekdaySlider === 'function') renderWeekdaySlider();
+            if (typeof calendarTableElement !== 'undefined' && calendarTableElement && typeof loadCalendarAroundDate === 'function') {
+                loadCalendarAroundDate(todayDate);
+            }
+        }
+
+        // Extensible language registration API: call registerCalendarLanguage('fr', { name: 'Français', dir: 'ltr', ... })
+        window.registerCalendarLanguage = function (code, pack) {
+            if (!code || !pack || typeof pack !== 'object') return false;
+            var base = LANGS.en;
+            LANGS[code] = {
+                name: pack.name || code.toUpperCase(),
+                dir: pack.dir === 'rtl' ? 'rtl' : 'ltr',
+                eraHijri: pack.eraHijri || base.eraHijri || 'AH',
+                eraGregorian: pack.eraGregorian || base.eraGregorian || 'AD',
+                weekdayShort: Array.isArray(pack.weekdayShort) && pack.weekdayShort.length === 7 ? pack.weekdayShort : base.weekdayShort.slice(),
+                weekdayLong: Array.isArray(pack.weekdayLong) && pack.weekdayLong.length === 7 ? pack.weekdayLong : base.weekdayLong.slice(),
+                monthsShort: Array.isArray(pack.monthsShort) && pack.monthsShort.length === 12 ? pack.monthsShort : base.monthsShort.slice(),
+                hijriMonths: Array.isArray(pack.hijriMonths) && pack.hijriMonths.length === 12 ? pack.hijriMonths : base.hijriMonths.slice(),
+                strings: Object.assign({}, base.strings, pack.strings || {})
+            };
+            if (typeof renderLangSwitch === 'function') renderLangSwitch();
+            return true;
+        };
 
         function tr(key) {
             var pack = LANGS[currentLang] || LANGS.ar;
@@ -6551,10 +6681,19 @@ Eid Al-Adha 2026-05-27"></textarea>
             try { localStorage.calendarLang = lang; } catch (e) { }
 
             document.documentElement.setAttribute('lang', lang);
-            document.documentElement.setAttribute('dir', LANGS[lang].dir);
+            applyLayoutDirection();
 
             applyStaticTranslations();
             renderLangSwitch();
+            var weekStartSel = document.getElementById('settings-week-start-select');
+            if (weekStartSel && LANGS[lang] && Array.isArray(LANGS[lang].weekdayLong)) {
+                Array.prototype.forEach.call(weekStartSel.options, function (opt) {
+                    var idx = parseInt(opt.value, 10);
+                    if (!isNaN(idx) && LANGS[lang].weekdayLong[idx]) {
+                        opt.textContent = LANGS[lang].weekdayLong[idx];
+                    }
+                });
+            }
             renderThemeSelect();
             renderWeekendChips();
             renderIndicatorList();
@@ -6584,7 +6723,7 @@ Eid Al-Adha 2026-05-27"></textarea>
         }
 
         document.documentElement.setAttribute('lang', currentLang);
-        document.documentElement.setAttribute('dir', (LANGS[currentLang] || LANGS.ar).dir);
+        applyLayoutDirection();
 
         function changeNoteDisplayLang(val) {
             noteDisplayLang = val;
@@ -6597,9 +6736,15 @@ Eid Al-Adha 2026-05-27"></textarea>
         function renderLangSwitch() {
             var wrap = document.getElementById('lang-switch');
             if (!wrap) return;
-            wrap.querySelectorAll('button').forEach(function (btn) {
-                btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang);
-                btn.onclick = function () { setLanguage(btn.getAttribute('data-lang')); };
+            wrap.innerHTML = '';
+            Object.keys(LANGS).forEach(function (code) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.setAttribute('data-lang', code);
+                btn.textContent = (LANGS[code] && LANGS[code].name) || code.toUpperCase();
+                btn.classList.toggle('active', code === currentLang);
+                btn.onclick = function () { setLanguage(code); };
+                wrap.appendChild(btn);
             });
         }
 
@@ -6748,11 +6893,20 @@ Eid Al-Adha 2026-05-27"></textarea>
             }
         }
 
+        var lastAppliedSyncUpdated = 0;
         function applyServerSyncData(data) {
             if (!data) return;
 
+            var serverUpdated = Number(data.lastUpdated || 0);
+            var hasDeleted = Array.isArray(data.deletedNotes) && data.deletedNotes.length > 0;
+            if (serverUpdated && serverUpdated === lastAppliedSyncUpdated && !hasDeleted) {
+                updateSyncStatusPill();
+                return;
+            }
+
             if (data.lastUpdated) {
                 lastSyncTimestamp = data.lastUpdated;
+                lastAppliedSyncUpdated = serverUpdated;
                 try { localStorage.calendarLastSync = lastSyncTimestamp; } catch (e) { }
             }
 
@@ -6847,7 +7001,6 @@ Eid Al-Adha 2026-05-27"></textarea>
             }
 
             if (currentCalendarView === 'day') renderDayView(activeDayViewDate, true);
-            if (currentCalendarView === 'year') renderYearView(activeYearViewYear);
             // 6. Refresh Visible Calendar Cells (Skipping active cell being typed in)
             refreshVisibleCalendarNotesAndIndicators();
             updateSyncStatusPill();
@@ -10553,6 +10706,8 @@ Eid Al-Adha 2026-05-27"></textarea>
             calendarFocus = val;
             try { localStorage.calendarFocus = val; } catch (e) { }
             document.documentElement.setAttribute('data-calendar-focus', calendarFocus);
+            if (typeof applyLayoutDirection === 'function') applyLayoutDirection();
+            if (typeof renderWeekdaySlider === 'function') renderWeekdaySlider();
             if (calendarTableElement) loadCalendarAroundDate(todayDate);
         }
 
@@ -10561,8 +10716,8 @@ Eid Al-Adha 2026-05-27"></textarea>
             var lang = LANGS[targetLang] || LANGS[currentLang] || LANGS.ar;
             var hijriMonthName = lang.hijriMonths[hijri.month - 1] + ' (' + hijri.month + ')';
             var gregMonthName = lang.monthsShort[gregDate.getMonth()] + ' (' + (gregDate.getMonth() + 1) + ')';
-            var ahSuffix = (targetLang === 'ar' ? 'هـ' : 'AH');
-            var ceSuffix = (targetLang === 'ar' ? 'م' : 'AD');
+            var ahSuffix = lang.eraHijri || 'AH';
+            var ceSuffix = lang.eraGregorian || 'AD';
 
             if (calendarFocus === 'gregorian') {
                 return '<span class="main-month-title">' + gregMonthName + ' ' + gregDate.getFullYear() + ' ' + ceSuffix + '</span>' +
@@ -12294,30 +12449,35 @@ Eid Al-Adha 2026-05-27"></textarea>
             switchCalendarView('week', new Date());
         }
 
-        function scrollToCalendarDate(date) {
+        var isProgrammaticScroll = false;
+        function scrollToCalendarDate(date, instant) {
             var target = new Date(date);
             var targetId = idForDate(target);
             var todayEl = document.getElementById(targetId);
+            var behavior = instant ? 'auto' : 'smooth';
+            isProgrammaticScroll = true;
             if (!todayEl) {
                 loadCalendarAroundDate(target, target);
                 setTimeout(function () {
                     var el = document.getElementById(targetId);
                     if (el) {
-                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        el.scrollIntoView({ behavior: behavior, block: 'center' });
                         el.classList.add('target-jump-highlight');
                         setTimeout(function () { if (el) el.classList.remove('target-jump-highlight'); }, 3000);
                     }
+                    setTimeout(function () { isProgrammaticScroll = false; }, 150);
                 }, 140);
                 return;
             }
-            todayEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            todayEl.scrollIntoView({ behavior: behavior, block: 'center' });
             todayEl.classList.add('target-jump-highlight');
             setTimeout(function () { if (todayEl) todayEl.classList.remove('target-jump-highlight'); }, 3000);
+            setTimeout(function () { isProgrammaticScroll = false; }, instant ? 80 : 350);
         }
 
         var isPollScheduled = false;
         function poll() {
-            if (isPollScheduled) return;
+            if (isPollScheduled || isProgrammaticScroll) return;
             isPollScheduled = true;
             requestAnimationFrame(function () {
                 var sTop = documentScrollTop();
@@ -14489,16 +14649,13 @@ Eid Al-Adha 2026-05-27"></textarea>
 
             // Render matching view
             if (mode === 'day') renderDayView(activeDayViewDate);
-            else if (mode === 'year') renderYearView(activeYearViewYear);
+            else if (mode === 'year') renderYearView(activeYearViewYear, anchorDate.getMonth());
             else if (mode === 'decade') renderDecadeView(activeDecadeStartYear, anchorDate.getFullYear());
             else if (mode === 'cosmic') initCosmicUniverseView();
-            else if (mode === 'week') {
-                window.scrollTo({ top: window.scrollY + 1, behavior: 'auto' });
-            }
 
             updateViewToolbarUI();
             updateCalendarContextLabel();
-            if (mode === 'week') requestAnimationFrame(function () { scrollToCalendarDate(anchorDate); });
+            if (mode === 'week') requestAnimationFrame(function () { scrollToCalendarDate(anchorDate, true); });
         }
 
         function zoomCalendar(delta) {
@@ -14507,10 +14664,11 @@ Eid Al-Adha 2026-05-27"></textarea>
             var nextIdx = currentIdx + delta;
             if (nextIdx < 0) nextIdx = 0;
             if (nextIdx >= VIEW_ZOOM_LEVELS.length) nextIdx = VIEW_ZOOM_LEVELS.length - 1;
-            var anchor = new Date();
+            var today = new Date();
+            var anchor = new Date(today);
             if (currentCalendarView === 'day') anchor = new Date(activeDayViewDate);
-            else if (currentCalendarView === 'year') anchor = new Date(activeYearViewYear, 0, 1);
-            else if (currentCalendarView === 'decade') anchor = new Date(activeDecadeStartYear, 0, 1);
+            else if (currentCalendarView === 'year' && activeYearViewYear !== today.getFullYear()) anchor = new Date(activeYearViewYear, 0, 1);
+            else if (currentCalendarView === 'decade' && activeDecadeStartYear > today.getFullYear()) anchor = new Date(activeDecadeStartYear, 0, 1);
             switchCalendarView(VIEW_ZOOM_LEVELS[nextIdx], anchor);
         }
 
@@ -14828,9 +14986,13 @@ Eid Al-Adha 2026-05-27"></textarea>
         /* ==========================================================================
            4. YEAR VIEW (12 MONTHS CALENDAR GRID)
            ========================================================================== */
-        function renderYearView(year) {
-            year = year || activeYearViewYear || new Date().getFullYear();
+        function renderYearView(year, focusMonth) {
+            var now = new Date();
+            year = year || activeYearViewYear || now.getFullYear();
             activeYearViewYear = year;
+            if (typeof focusMonth !== 'number') {
+                focusMonth = (year === now.getFullYear()) ? now.getMonth() : 0;
+            }
             var container = document.getElementById('calendar-year-view');
             if (!container) return;
             var html = '';
@@ -14845,8 +15007,11 @@ Eid Al-Adha 2026-05-27"></textarea>
             container.innerHTML = html;
             container.dataset.previousYear = String(year - 2);
             container.dataset.nextYear = String(year + 1);
-            var current = container.querySelector('.year-period[data-year="' + year + '"]');
-            if (current) container.scrollTop = Math.max(0, current.offsetTop - container.querySelector('.year-view-header').offsetHeight);
+            var headerEl = container.querySelector('.year-view-header');
+            var headerH = headerEl ? headerEl.offsetHeight : 0;
+            var targetCard = container.querySelector('.year-period[data-year="' + year + '"] .year-month-card[data-month="' + focusMonth + '"]');
+            var current = targetCard || container.querySelector('.year-period[data-year="' + year + '"]');
+            if (current) container.scrollTop = Math.max(0, current.offsetTop - headerH - 12);
             container.onscroll = handleMonthViewScroll;
             container.onwheel = handleMonthViewWheel;
             container.ontouchstart = function (event) { container._monthTouchY = event.touches[0] && event.touches[0].clientY; };
@@ -14861,7 +15026,7 @@ Eid Al-Adha 2026-05-27"></textarea>
         function buildYearPeriodHtml(year) {
             var html = '<section class="year-period" data-year="' + year + '"><h2 class="year-period-heading">' + year + '</h2><div class="year-grid">';
             for (var m = 0; m < 12; m++) {
-                html += '<div class="year-month-card"><div class="year-month-header">';
+                html += '<div class="year-month-card" data-month="' + m + '"><div class="year-month-header">';
                 html += '<span>' + new Intl.DateTimeFormat(currentLang === 'ar' ? 'ar' : 'en', { month: 'long' }).format(new Date(year, m, 1)) + '</span>';
                 html += '<span style="font-size:calc(11px * var(--font-scale, 1)); opacity:.75;">' + (m + 1) + '</span></div>';
                 html += buildMiniMonthTable(year, m) + '</div>';
@@ -19482,33 +19647,32 @@ var Needs = (function () {
     function button(text, fn, className) { var b = node('button', text, 'button ' + (className || '')); b.type = 'button'; b.onclick = fn; return b; }
     function categoryName(c) { return currentLang === 'en' ? c.nameEn || c.name : c.name; }
     function applyLanguage() {
-        var english = currentLang === 'en';
-        var text = function (id, ar, en) { var target = el(id); if (target) target.textContent = english ? en : ar; };
-        text('needs-title', '🛒 الاحتياجات', '🛒 Needs');
-        text('needs-description', 'قائمة مشتركة للجميع · المواعيد تظهر في التقويم', 'Shared list · Deadlines appear on the calendar');
-        text('needs-go-today', '📍 الذهاب لليوم', '📍 Go to today');
-        text('needs-refresh', '↻ تحديث', '↻ Refresh');
-        text('needs-search-label', 'بحث', 'Search');
-        text('needs-filter-label', 'عرض', 'Show');
-        text('needs-add-category', '+ قسم جديد', '+ New section');
-        text('needs-category-heading', categoryEditing ? 'تعديل القسم' : 'إضافة قسم', categoryEditing ? 'Edit section' : 'Add section');
-        text('needs-category-name-label', 'اسم القسم بالعربية', 'Section name in Arabic');
-        text('needs-category-name-en-label', 'اسم القسم بالإنجليزية (اختياري)', 'English section name (optional)');
-        text('needs-category-save', 'حفظ', 'Save');
-        text('needs-category-cancel', 'إلغاء', 'Cancel');
-        text('needs-item-title-label', 'العنصر', 'Item');
-        text('needs-item-category-label', 'القسم', 'Section');
-        text('needs-item-deadline-label', 'الموعد (اختياري)', 'Deadline (optional)');
-        text('needs-clear-deadline', 'بدون موعد / مسح التاريخ', 'No deadline / Clear date');
-        text('needs-save', 'حفظ للجميع', 'Save for everyone');
-        text('needs-cancel', 'إلغاء', 'Cancel');
-        text('profile-avatar-help', 'أيقونة بأحرف اسمك الأولى', 'Avatar made from your initials');
+        var setText = function (id, key) { var target = el(id); if (target) target.textContent = tr(key); };
+        setText('needs-title', 'needsTitle');
+        setText('needs-description', 'needsDescription');
+        setText('needs-go-today', 'scrollToday');
+        setText('needs-refresh', 'needsRefresh');
+        setText('needs-search-label', 'needsSearch');
+        setText('needs-filter-label', 'needsShow');
+        setText('needs-add-category', 'needsNewSection');
+        setText('needs-category-heading', categoryEditing ? 'needsEditSection' : 'needsAddSection');
+        setText('needs-category-name-label', 'needsSectionNameAr');
+        setText('needs-category-name-en-label', 'needsSectionNameEn');
+        setText('needs-category-save', 'needsSave');
+        setText('needs-category-cancel', 'needsCancel');
+        setText('needs-item-title-label', 'needsItem');
+        setText('needs-item-category-label', 'needsSection');
+        setText('needs-item-deadline-label', 'needsDeadline');
+        setText('needs-clear-deadline', 'needsClearDeadline');
+        setText('needs-save', 'needsSaveAll');
+        setText('needs-cancel', 'needsCancel');
+        setText('profile-avatar-help', 'profileAvatarHelp');
         var shortcut = el('needs-shortcut');
-        if (shortcut && shortcut.firstChild) shortcut.firstChild.textContent = english ? '🛒 Needs ' : '🛒 الاحتياجات ';
-        var search = el('needs-search'); if (search) search.placeholder = english ? 'Find an item' : 'ابحث عن عنصر';
+        if (shortcut && shortcut.firstChild) shortcut.firstChild.textContent = tr('needsTitle') + ' ';
+        var search = el('needs-search'); if (search) search.placeholder = tr('needsSearchPlaceholder');
         var filterSelect = el('needs-filter');
         if (filterSelect) Array.prototype.forEach.call(filterSelect.options, function (option) {
-            option.textContent = ({ open: english ? 'Outstanding' : 'المطلوب', done: english ? 'Completed' : 'المكتمل', all: english ? 'All' : 'الكل' })[option.value] || option.value;
+            option.textContent = ({ open: tr('needsFilterOpen'), done: tr('needsFilterDone'), all: tr('needsFilterAll') })[option.value] || option.value;
         });
     }
     function now() { return Date.now() + clockOffset; }
@@ -19598,6 +19762,25 @@ var Needs = (function () {
         if (categoryEditing) { payload.id = categoryEditing.id; payload.version = categoryEditing.version; }
         mutate('categories', payload, function () { el('needs-category-form').hidden = true; categoryEditing = null; });
     }
+    var COMPLETED_TTL_MS = 24 * 60 * 60 * 1000;
+    function getPinnedNeeds() {
+        try { return JSON.parse(localStorage.calendarNeedsPinned || '{}') || {}; } catch (e) { return {}; }
+    }
+    function isNeedPinned(id) { return !!getPinnedNeeds()[id]; }
+    function toggleNeedPin(id) {
+        var map = getPinnedNeeds();
+        if (map[id]) delete map[id]; else map[id] = true;
+        try { localStorage.calendarNeedsPinned = JSON.stringify(map); } catch (e) { }
+        render();
+    }
+    function completedExpiryText(item) {
+        if (!item.completedAt) return '';
+        if (isNeedPinned(item.id)) return t('📌 مثبت (لا يُخفى تلقائياً)', '📌 Pinned (kept)');
+        var remainingMs = (item.completedAt + COMPLETED_TTL_MS) - now();
+        if (remainingMs <= 0) return t('مؤرشف بعد 24 ساعة', 'Archived after 24h');
+        var hrs = Math.max(1, Math.ceil(remainingMs / 3600000));
+        return t('يُخفى خلال ' + hrs + ' س', 'Clears in ' + hrs + 'h');
+    }
     function itemRow(item) {
         var row = node('article', undefined, 'needs-item' + (item.completedAt ? ' is-done' : '')); row.id = 'needs-row-' + item.id;
         var check = button(item.completedAt ? '☑' : '☐', function () { mutate('items', { action: 'complete', id: item.id, version: item.version, completed: !item.completedAt }); }, 'needs-check');
@@ -19605,7 +19788,9 @@ var Needs = (function () {
         check.setAttribute('role', 'checkbox'); check.setAttribute('aria-checked', String(!!item.completedAt)); row.appendChild(check);
         var info = node('div', undefined, 'needs-item-info'); info.appendChild(node('strong', item.title));
         var meta = node('div', undefined, 'needs-meta'); var ageEl = node('span', age(item)); ageEl.setAttribute('data-needs-age', item.id);
-        meta.appendChild(ageEl); meta.appendChild(node('span', ' · ' + (item.author || ''))); info.appendChild(meta);
+        meta.appendChild(ageEl); meta.appendChild(node('span', ' · ' + (item.author || '')));
+        if (item.completedAt) meta.appendChild(node('span', ' · ' + completedExpiryText(item), 'needs-expiry-badge'));
+        info.appendChild(meta);
         if (item.deadline) {
             var late = !item.completedAt && item.deadline < dateKey(new Date(now()));
             var due = button((late ? t('متأخر · ', 'Overdue · ') : t('الموعد · ', 'Due · ')) + item.deadline, function () {
@@ -19614,13 +19799,18 @@ var Needs = (function () {
             info.appendChild(due);
         } else info.appendChild(node('small', t('بدون موعد', 'No deadline'), 'needs-meta'));
         row.appendChild(info);
+        var actions = node('div', undefined, 'needs-item-actions');
+        if (item.completedAt) {
+            var pinned = isNeedPinned(item.id);
+            actions.appendChild(button(pinned ? t('📌 مثبت', '📌 Pinned') : t('📌 تثبيت', '📌 Pin'), function () { toggleNeedPin(item.id); }, 'needs-pin-btn' + (pinned ? ' is-pinned' : '')));
+        }
         if (canEdit(item)) {
-            var actions = node('div', undefined, 'needs-item-actions');
             actions.appendChild(button(t('تعديل', 'Edit'), function () { showItemForm(item.categoryId, item); }));
             actions.appendChild(button(t('حذف', 'Delete'), function () {
                 if (confirm(t('حذف هذا العنصر للجميع؟\n', 'Delete this item for everyone?\n') + item.title)) mutate('items', { action: 'delete', id: item.id, version: item.version });
-            })); row.appendChild(actions);
+            }));
         }
+        if (actions.childNodes.length) row.appendChild(actions);
         return row;
     }
     function render() {
@@ -19648,6 +19838,22 @@ var Needs = (function () {
             if (!visible.length) section.appendChild(node('p', t('لا توجد عناصر في هذا العرض.', 'No items in this view.'), 'needs-empty'));
             list.appendChild(section);
         });
+        if (filter === 'open') {
+            var recentDone = state.items.filter(function (i) {
+                if (!i.completedAt) return false;
+                if (query && (i.title + ' ' + i.author).toLowerCase().indexOf(query) < 0) return false;
+                return isNeedPinned(i.id) || (now() - i.completedAt < COMPLETED_TTL_MS);
+            });
+            if (recentDone.length) {
+                recentDone.sort(function (a, b) { return (isNeedPinned(b.id) - isNeedPinned(a.id)) || (b.completedAt - a.completedAt); });
+                var doneSec = node('section', undefined, 'needs-category needs-completed-section');
+                var doneHead = node('div', undefined, 'needs-category-heading');
+                doneHead.appendChild(node('h3', t('✓ المكتملة مؤخراً (' + recentDone.length + ')', '✓ Checked / Completed (' + recentDone.length + ')')));
+                doneSec.appendChild(doneHead);
+                recentDone.forEach(function (i) { doneSec.appendChild(itemRow(i)); });
+                list.appendChild(doneSec);
+            }
+        }
         if (!state.categories.length) list.appendChild(node('p', t('لا توجد أقسام بعد. يستطيع المسؤول إضافة قسم جديد.', 'No categories yet. An admin can add one.')));
     }
     function openItem(id) {
